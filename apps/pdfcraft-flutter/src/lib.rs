@@ -190,45 +190,34 @@ impl FlutterSession {
 
     /// Open a PDF from an absolute filesystem path.
     pub fn open(&self, path: String, password: Option<String>) -> Result<DocumentInfo, FlutterError> {
-        let mut a = self.lock();
-        let id = a
-            .session_mut()
-            .open_path(&path, password.as_deref())
-            .map_err(map_open_error)?;
-        let doc = a
-            .session()
-            .get(id)
-            .ok_or(FlutterError::NoDocument(id.0))?;
-        Ok(doc_info(doc))
-    }
-
-    /// Open a PDF from in-memory bytes (useful for Android SAF / content URIs).
-    pub fn open_bytes(
-        &self,
-        name: String,
-        bytes: Vec<u8>,
-        password: Option<String>,
-    ) -> Result<DocumentInfo, FlutterError> {
-        let mut a = self.lock();
-        let id = a
-            .session_mut()
-            .open_bytes(name, bytes, password.as_deref())
-            .map_err(map_open_error)?;
-        let doc = a
-            .session()
-            .get(id)
-            .ok_or(FlutterError::NoDocument(id.0))?;
-        Ok(doc_info(doc))
+        let mut args = json!({ "path": path });
+        if let (Some(p), Some(o)) = (password, args.as_object_mut()) {
+            o.insert("password".into(), Value::String(p));
+        }
+        let out = self
+            .lock()
+            .call("doc_open", &args)
+            .map_err(|e| map_open_message(&e.to_string()))?;
+        let first = out.into_iter().find_map(|c| match c {
+            pdfcraft_automation::Content::Json(v) => Some(v),
+            _ => None,
+        });
+        let id = first
+            .as_ref()
+            .and_then(|v| v.get("doc"))
+            .and_then(Value::as_u64)
+            .ok_or_else(|| FlutterError::Open("the document did not open".into()))?;
+        self.with_doc(id, doc_info)
     }
 
     /// Close an open document tab and drop its cached renderers.
-    pub fn close(&self, doc: u64) -> Result<(), FlutterError> {
-        {
-            let mut a = self.lock();
-            a.session_mut()
-                .close(DocId(doc))
-                .map_err(|e| FlutterError::Command(e.to_string()))?;
-        }
+    pub fn close(&self, doc: u64, discard_changes: bool) -> Result<(), FlutterError> {
+        self.lock()
+            .call(
+                "doc_close",
+                &json!({ "doc": doc, "discard_changes": discard_changes }),
+            )
+            .map_err(|e| FlutterError::Command(e.to_string()))?;
         self.cache().remove(&doc);
         Ok(())
     }
@@ -236,7 +225,7 @@ impl FlutterSession {
     /// List all currently open documents.
     pub fn documents(&self) -> Vec<DocumentInfo> {
         let a = self.lock();
-        a.session().documents().map(doc_info).collect()
+        a.session().docs().iter().map(doc_info).collect()
     }
 
     /// Render a single page at `scale` (1.0 = 72 DPI) to RGBA bytes.
@@ -259,7 +248,7 @@ impl FlutterSession {
         }
         let config = RenderConfig {
             password: password.as_deref().map(Arc::from),
-            ..RenderConfig::on_screen()
+            ..RenderConfig::default().on_screen()
         };
         let mut renderer = self.take_renderer(doc, &bytes, config);
         let out = renderer.render(RenderRequest {
@@ -301,11 +290,13 @@ impl FlutterSession {
     }
 }
 
-fn map_open_error(err: OpenError) -> FlutterError {
-    match err {
-        OpenError::NeedsPassword => FlutterError::NeedsPassword,
-        OpenError::WrongPassword => FlutterError::WrongPassword,
-        other => FlutterError::Open(other.to_string()),
+fn map_open_message(message: &str) -> FlutterError {
+    if message == OpenError::NeedsPassword.to_string() {
+        FlutterError::NeedsPassword
+    } else if message == OpenError::WrongPassword.to_string() {
+        FlutterError::WrongPassword
+    } else {
+        FlutterError::Open(message.to_string())
     }
 }
 
@@ -314,31 +305,27 @@ fn doc_info(d: &Document) -> DocumentInfo {
     DocumentInfo {
         id: d.id.0,
         name: d.name.clone(),
-        path: d.path.as_ref().map(|p| p.display().to_string()),
+        path: d.path.clone(),
         pages: info
             .pages
             .iter()
-            .enumerate()
-            .map(|(i, p)| PageInfo {
+            .map(|p| PageInfo {
                 width: p.width,
                 height: p.height,
-                label: p
-                    .label
-                    .clone()
-                    .unwrap_or_else(|| (i.saturating_add(1)).to_string()),
+                label: p.label.clone(),
                 rotation: p.rotation,
             })
             .collect(),
         title: info.title.clone(),
         author: info.author.clone(),
         pdf_version: info.pdf_version.clone(),
-        file_size: d.bytes.len() as u64,
+        file_size: info.file_size as u64,
         encrypted: info.encrypted,
         dirty: d.dirty,
-        undo: d.undo_label(),
-        redo: d.redo_label(),
+        undo: d.can_undo().map(str::to_string),
+        redo: d.can_redo().map(str::to_string),
         has_outline: !info.outline.is_empty(),
-        generation: d.generation,
+        generation: d.edit_generation(),
     }
 }
 
@@ -356,6 +343,6 @@ mod tests {
     #[test]
     fn closing_missing_doc_returns_error() {
         let session = FlutterSession::new();
-        assert!(session.close(999).is_err());
+        assert!(session.close(999, true).is_err());
     }
 }
