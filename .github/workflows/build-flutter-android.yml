@@ -1,0 +1,77 @@
+name: Build Flutter Android APK (arm64)
+
+on:
+  push:
+    branches: [flutter-ui]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  build-apk-arm64:
+    name: Build Flutter Android APK (arm64-v8a)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Rust and Android arm64 target
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: build-flutter-android
+
+      - name: Install cargo-ndk and Android NDK
+        run: |
+          cargo install cargo-ndk --version 4.1.2 --locked
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" >/dev/null
+
+      - name: Run Rust unit tests for pdfcraft-flutter
+        run: cargo test -p pdfcraft-flutter
+
+      - name: Ensure Flutter Android platform files exist
+        working-directory: apps/pdfcraft-flutter
+        run: |
+          if [ ! -d android ]; then
+            flutter create --platforms=android --project-name pdfcraft_flutter --org io.github.artcraftandroid.pdfcraft .
+            rm -f test/widget_test.dart
+          fi
+          flutter pub get
+
+      - name: Build Rust native library (arm64-v8a)
+        working-directory: apps/pdfcraft-flutter
+        run: |
+          cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs build --release -p pdfcraft-flutter
+
+      - name: Run Flutter tests
+        working-directory: apps/pdfcraft-flutter
+        run: flutter test
+
+      - name: Build Flutter Android APK (arm64)
+        working-directory: apps/pdfcraft-flutter
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Upload Android APK (arm64)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdftune-flutter-android-arm64
+          path: apps/pdfcraft-flutter/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
