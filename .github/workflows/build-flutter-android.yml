@@ -52,6 +52,7 @@ jobs:
         run: |
           if [ ! -d android ]; then
             flutter create --platforms=android --project-name pdfcraft_flutter --org io.github.artcraftandroid.pdfcraft .
+            rm -f test/widget_test.dart
           fi
           flutter pub get
 
