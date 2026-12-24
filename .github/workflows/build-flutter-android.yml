@@ -2,7 +2,7 @@ name: Build Flutter Android APK (arm64)
 
 on:
   push:
-    branches: [flutter-ui]
+    branches: [main, flutter-ui]
   workflow_dispatch:
 
 env:
