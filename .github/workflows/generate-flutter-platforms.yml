@@ -1,0 +1,42 @@
+name: Generate Flutter Platform Folders
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-platforms:
+    name: Generate android, ios, linux, macos, windows folders
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Flutter platform folders
+        working-directory: apps/orbitleaf-flutter
+        run: |
+          flutter create --platforms=android,ios,linux,macos,windows --project-name orbitleaf --org com.sekaiorbit .
+          rm -f test/widget_test.dart
+          flutter pub get
+          flutter test
+
+      - name: Commit and push generated platform folders
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add apps/orbitleaf-flutter
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(flutter): add android, ios, linux, macos, windows platform folders [skip ci]"
+            git push
+          fi
