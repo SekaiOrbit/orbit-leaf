@@ -1,0 +1,80 @@
+# OrbitLeaf — Project Plan, Status & Agent Rules
+
+> **For AI Agents & Contributors:** Read this document before starting work. You **must** update this file whenever you complete a milestone, add/change a feature or format, modify CI workflows, or change dependencies.
+
+---
+
+## 1. Vision — What OrbitLeaf Is Going to Be
+
+**OrbitLeaf** (`com.sekaiorbit.orbitleaf`, `SekaiOrbit/orbit-leaf`) is a fast, lightweight, cross-platform **all-format document reader and lightweight document/PDF toolkit** targeting **Android** (first), **iOS**, **Windows**, **macOS**, and **Linux**.
+
+- **UI:** Single **Flutter** codebase ([apps/orbitleaf-flutter](file:///apps/orbitleaf-flutter)).
+- **Core Engine:** Pure-**Rust** workspace ([crates/](file:///crates)) + headless CLI ([apps/orbitleaf-cli](file:///apps/orbitleaf-cli)).
+- **Target Formats:**
+  - **PDF** (native Rust rendering + lightweight overlays/annotations + tools)
+  - **Ebooks & Text:** `epub`, `fb2`, `md`, `txt`, `html`, `cbz`
+  - **Microsoft 365:** `docx`, `xlsx`, `pptx`
+  - **LibreOffice:** `odt`, `ods`, `odp`
+- **Target Tools & UX:**
+  - Multi-tab reader with persistent reading progress (page/chapter, %, zoom, bookmarks, recent & starred files)
+  - Night / Reading mode, Table of Contents, search
+  - Lightweight edits & overlays (annotations, highlights, notes)
+  - Document tools: Compress PDF, Organize/Arrange pages, PDF → Image, Image → PDF, Merge, Split
+
+---
+
+## 2. Strict License Policy (NO GPL / NO Copyleft)
+
+OrbitLeaf is dual-licensed under **MIT OR Apache-2.0** and is designed to allow commercial distribution, ads, and subscriptions without copyleft restrictions.
+
+- **Allowed dependencies ONLY:** Permissive open-source licenses (`MIT`, `Apache-2.0`, `BSD-2-Clause`, `BSD-3-Clause`, `ISC`, `Zlib`, `CC0-1.0`, `MPL-2.0` only if unmodified file-level, and `OFL-1.1` for fonts).
+- **STRICTLY FORBIDDEN:**
+  - **Never** add any **GPL (v2/v3), AGPL, LGPL, SSPL, or any "force open-source" / copyleft** Rust crate, Dart/Flutter package, JS library, or native binary.
+  - **Never** copy, port, or paste code from any GPL/AGPL repository.
+- **Branding & Attribution:**
+  - Never include third-party trademarks (e.g. ArtCraft/PdfCraft marks).
+  - Keep `LICENSE-MIT`, `LICENSE-APACHE`, `NOTICE`, and `ATTRIBUTION.md` intact for all shipped open-source components.
+
+---
+
+## 3. What Has Been Done (Completed)
+
+- **Phase 1 — Rebrand, Architecture & CI/CD (Done):**
+  - Transferred & rebranded repository to `SekaiOrbit/orbit-leaf` (`com.sekaiorbit.orbitleaf`).
+  - Renamed all Rust workspace crates (`pdfcraft-*` → `orbitleaf-*`) and `apps/orbitleaf-cli`.
+  - Removed old `egui` desktop/web UI, Kotlin Android UI, ArtCraft trademarks, and unused vendor UI crates.
+  - Created Flutter app ([apps/orbitleaf-flutter](file:///apps/orbitleaf-flutter)) with generated `android/`, `ios/`, `linux/`, `macos/`, `windows/` platform folders and safe-zoned OrbitLeaf app icons & full logo.
+  - Set up GitHub Actions workflows: `ci.yml` (PR checks), `build-flutter-android.yml` (`arm64` signed APK), `version-bump.yml`, `release.yml`, `generate-flutter-platforms.yml`.
+  - Verified `ORBIT_KEYSTORE_*` release signing secrets and produced signed `arm64` release APKs.
+
+- **Phase 2 — Multi-Tab Reader Shell & Progress (Done):**
+  - Added `outline(doc)` to `apps/orbitleaf-flutter/src/lib.rs`.
+  - Built interactive `PageCanvas` (pinch-to-zoom, pan, vertical multi-page scroll, RGBA `ui.Image` decode/cache, Night Mode color filter).
+  - Added `file_picker` integration, Table of Contents drawer, and `SharedPreferences` persistence for recent files, starred items, theme, and per-document reading progress.
+
+---
+
+## 4. Planned Phases (Roadmap)
+
+- **Phase 3 — Live Rust FFI (`flutter_rust_bridge`) Wiring (Next):**
+  - Replace `StubEngineBridge` in production with generated `flutter_rust_bridge` bindings calling `liborbitleaf_flutter.so` (Android) / static/dynamic libs (iOS/Desktop), and run `flutter_rust_bridge_codegen` cleanly in CI.
+  - Verify real PDF opening, rendering, and outline extraction on Android `arm64`.
+- **Phase 4 — Core PDF Tools in Flutter:**
+  - Wire existing Rust engine tools (`orbitleaf-optimize`, `orbitleaf-organize`, `orbitleaf-export`, `orbitleaf-create`) into Flutter UI screens: Compress PDF, Organize/Arrange Pages, PDF → Image, Image → PDF, Merge/Split.
+  - Add lightweight annotations/overlays (`orbitleaf-annot`).
+- **Phase 5 — All-Format Document Readers (Permissive Licenses Only):**
+  - **Ebooks & Text (`epub`, `md`, `txt`, `html`, `cbz`):** Offline WebView / permissive Rust+Dart parsers with reading progress.
+  - **Spreadsheets (`xlsx`, `ods`, `csv`):** Pure-Rust `calamine` (MIT) → Flutter table viewer.
+  - **Word & Slides (`docx`, `odt`, `pptx`, `odp`):** Permissive Rust ZIP+XML parser → clean HTML/WebView or PDF conversion.
+- **Phase 6 — Store & Monetization Readiness:**
+  - Optional AdMob / In-App Purchase / Subscription integration, store screenshots, and Play Store release checklist.
+
+---
+
+## 5. When Agents MUST Update This Document
+
+Every AI agent working on this repository **must** update `docs/PROJECT_PLAN.md` before finishing a task whenever any of the following happen:
+1. **A phase or feature is completed** → Move it from Section 4 (*Planned*) to Section 3 (*What Has Been Done*) with a brief summary.
+2. **A new file format, tool, or dependency is added** → Document it here and verify its license complies with Section 2 (no GPL/AGPL/copyleft).
+3. **CI workflows, build targets, or package IDs change** → Update Section 1 / Section 3 to stay accurate.
+4. **Plans change** → Update Section 4 so the next agent always has an accurate roadmap.

@@ -118,7 +118,7 @@ OrbitLeaf opens files from strangers, and people trust it with their work. A mal
 ## 5. Everything else
 
 
-Follow `CLAUDE.md`. It covers quality gates, layering, commit rules and how to run and look at the app.
+Follow `CLAUDE.md` and `docs/PROJECT_PLAN.md` (update `docs/PROJECT_PLAN.md` whenever milestones, formats, workflows, or dependencies change; never introduce GPL/AGPL/copyleft dependencies). `CLAUDE.md` covers quality gates, layering, commit rules and how to run and look at the app.
 
 ## Contributor credits (About window)
 

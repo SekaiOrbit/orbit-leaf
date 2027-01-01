@@ -23,6 +23,7 @@
 - **`apps/orbitleaf-flutter`**: Cross-platform Flutter UI (`com.sekaiorbit.orbitleaf`) targeting Android, iOS, Linux, macOS, and Windows.
 - **`apps/orbitleaf-cli`**: Headless CLI and MCP server (`orbitleaf-cli`).
 - **`crates/`**: Pure-Rust PDF and document engine (`orbitleaf-engine`, `orbitleaf-render`, `orbitleaf-organize`, `orbitleaf-optimize`, `orbitleaf-export`, `orbitleaf-create`, `orbitleaf-edit`, `orbitleaf-annot`, `orbitleaf-automation`, and supporting crates).
+- **Roadmap & Agent Rules**: See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md).
 
 ## Build & Test
 
