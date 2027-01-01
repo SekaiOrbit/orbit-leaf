@@ -121,7 +121,11 @@ fn read_zip_string(zip: &mut ZipArchive<File>, name: &str) -> Option<String> {
 fn read_epub(path: &Path, title: String) -> Result<UniversalDocument, FlutterError> {
     let mut zip = open_zip(path)?;
     let mut names: Vec<String> = (0..zip.len())
-        .filter_map(|i| zip.by_index(i).ok().map(|f| f.name().to_string()))
+        .filter_map(|i| {
+            zip.by_index(i)
+                .ok()
+                .and_then(|f| f.name().ok().map(|s| s.into_owned()))
+        })
         .filter(|n| {
             let lower = n.to_ascii_lowercase();
             lower.ends_with(".xhtml") || lower.ends_with(".html") || lower.ends_with(".htm")
@@ -171,7 +175,11 @@ fn read_docx(path: &Path, title: String) -> Result<UniversalDocument, FlutterErr
 fn read_pptx(path: &Path, title: String) -> Result<UniversalDocument, FlutterError> {
     let mut zip = open_zip(path)?;
     let mut slides: Vec<String> = (0..zip.len())
-        .filter_map(|i| zip.by_index(i).ok().map(|f| f.name().to_string()))
+        .filter_map(|i| {
+            zip.by_index(i)
+                .ok()
+                .and_then(|f| f.name().ok().map(|s| s.into_owned()))
+        })
         .filter(|n| n.starts_with("ppt/slides/slide") && n.ends_with(".xml"))
         .collect();
     slides.sort();
@@ -200,7 +208,11 @@ fn read_xlsx(path: &Path, title: String) -> Result<UniversalDocument, FlutterErr
         .unwrap_or_default();
 
     let mut sheet_paths: Vec<String> = (0..zip.len())
-        .filter_map(|i| zip.by_index(i).ok().map(|f| f.name().to_string()))
+        .filter_map(|i| {
+            zip.by_index(i)
+                .ok()
+                .and_then(|f| f.name().ok().map(|s| s.into_owned()))
+        })
         .filter(|n| n.starts_with("xl/worksheets/sheet") && n.ends_with(".xml"))
         .collect();
     sheet_paths.sort();
