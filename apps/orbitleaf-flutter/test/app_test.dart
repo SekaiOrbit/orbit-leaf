@@ -21,18 +21,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Compress PDF'), findsOneWidget);
 
-    await controller.openPath('/sample/document.pdf');
-    await tester.pumpAndSettle();
+    await tester.runAsync(() => controller.openPath('/sample/document.pdf'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Page 1 of 3 • 33%'), findsOneWidget);
     expect(controller.tabs.length, 1);
 
     await tester.tap(find.byIcon(Icons.chevron_right));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Page 2 of 3 • 67%'), findsOneWidget);
     expect(controller.activeTab?.progressFraction, closeTo(2 / 3, 0.01));
 
     await tester.tap(find.byTooltip('Night reading mode'));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(controller.nightMode, isTrue);
   });
 

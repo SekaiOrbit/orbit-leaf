@@ -156,9 +156,6 @@ class _PageCanvasState extends State<PageCanvas> {
           final page = doc.pages[index];
           final aspect = page.height > 0 ? page.width / page.height : 0.707;
           final image = _pageImages[index];
-          if (image == null) {
-            unawaited(_loadPage(index));
-          }
 
           Widget pageBody;
           if (image != null) {
