@@ -65,9 +65,29 @@ jobs:
         working-directory: apps/orbitleaf-flutter
         run: flutter test
 
+      - name: Configure release signing
+        env:
+          ORBIT_KEYSTORE_BASE64: ${{ secrets.ORBIT_KEYSTORE_BASE64 }}
+          ORBIT_KEYSTORE_PASSWORD: ${{ secrets.ORBIT_KEYSTORE_PASSWORD }}
+          ORBIT_KEY_ALIAS: ${{ secrets.ORBIT_KEY_ALIAS }}
+          ORBIT_KEY_PASSWORD: ${{ secrets.ORBIT_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ORBIT_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ORBIT_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "${{ runner.temp }}/orbit.jks"
+            printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "${{ runner.temp }}/orbit.jks" \
+              "$ORBIT_KEYSTORE_PASSWORD" \
+              "$ORBIT_KEY_ALIAS" \
+              "$ORBIT_KEY_PASSWORD" > apps/orbitleaf-flutter/android/key.properties
+          fi
+
       - name: Build OrbitLeaf Android APK (arm64)
         working-directory: apps/orbitleaf-flutter
         run: flutter build apk --release --target-platform android-arm64
+
+      - name: Clean up release signing files
+        if: always()
+        run: rm -f "${{ runner.temp }}/orbit.jks" apps/orbitleaf-flutter/android/key.properties
 
       - name: Upload Android APK (arm64)
         uses: actions/upload-artifact@v4
