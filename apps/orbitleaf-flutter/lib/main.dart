@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'bridge/frb_generated.dart';
+import 'bridge/generated/frb_generated.dart';
 import 'services/android_intent_service.dart';
 import 'state/app_controller.dart';
 import 'ui/app_root.dart';

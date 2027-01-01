@@ -2,7 +2,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../models/document_models.dart';
-import 'frb_generated.dart' as frb;
+import 'generated/api.dart' as frb_api;
+import 'generated/universal.dart' as frb_uni;
 
 /// Abstraction over the Rust FFI bridge (`RustEngineBridge` in production,
 /// and test doubles in widget tests).
@@ -29,11 +30,11 @@ abstract class EngineBridge {
 /// Live `flutter_rust_bridge` implementation backed by `liborbitleaf_flutter`.
 class RustEngineBridge implements EngineBridge {
   @override
-  Future<String> engineVersion() => frb.engineVersion();
+  Future<String> engineVersion() => frb_api.engineVersion();
 
   @override
   Future<DocumentInfo> openPath(String path, {String? password}) async {
-    final doc = await frb.openDocument(path: path, password: password);
+    final doc = await frb_api.openDocument(path: path, password: password);
     return _mapDocument(doc);
   }
 
@@ -52,14 +53,14 @@ class RustEngineBridge implements EngineBridge {
   }
 
   @override
-  Future<void> close(int docId) => frb.closeDocument(
+  Future<void> close(int docId) => frb_api.closeDocument(
         doc: BigInt.from(docId),
         discardChanges: false,
       );
 
   @override
   Future<List<OutlineEntry>> outline(int docId) async {
-    final entries = await frb.getOutline(doc: BigInt.from(docId));
+    final entries = await frb_api.getOutline(doc: BigInt.from(docId));
     return entries
         .map(
           (e) => OutlineEntry(
@@ -79,7 +80,7 @@ class RustEngineBridge implements EngineBridge {
     double scale = 1.0,
     bool preview = false,
   }) async {
-    final img = await frb.renderPage(
+    final img = await frb_api.renderPage(
       doc: BigInt.from(docId),
       page: page,
       scale: scale,
@@ -94,7 +95,7 @@ class RustEngineBridge implements EngineBridge {
 
   @override
   Future<UniversalDocument> readUniversal(String path) async {
-    final doc = await frb.readUniversal(path: path);
+    final frb_uni.UniversalDocument doc = await frb_api.readUniversal(path: path);
     return UniversalDocument(
       title: doc.title,
       format: doc.format,
@@ -109,9 +110,9 @@ class RustEngineBridge implements EngineBridge {
 
   @override
   Future<String> execute(String tool, String argsJson) =>
-      frb.executeTool(tool: tool, argsJson: argsJson);
+      frb_api.executeTool(tool: tool, argsJson: argsJson);
 
-  static DocumentInfo _mapDocument(frb.DocumentInfo doc) {
+  static DocumentInfo _mapDocument(frb_api.DocumentInfo doc) {
     return DocumentInfo(
       id: doc.id.toInt(),
       name: doc.name,
