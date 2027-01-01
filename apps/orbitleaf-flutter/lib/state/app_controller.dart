@@ -13,7 +13,7 @@ class AppController extends ChangeNotifier {
   AppController({
     EngineBridge? bridge,
     ReadingProgressStore? store,
-  })  : _bridge = bridge ?? StubEngineBridge(),
+  })  : _bridge = bridge ?? RustEngineBridge(),
         _store = store ?? ReadingProgressStore() {
     unawaited(_init());
   }

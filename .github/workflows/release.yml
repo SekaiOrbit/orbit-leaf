@@ -42,19 +42,21 @@ jobs:
         with:
           key: release-android-arm64
 
-      - name: Install cargo-ndk and Android NDK
+      - name: Install cargo-ndk, flutter_rust_bridge_codegen, and Android NDK
         run: |
           cargo install cargo-ndk --version 4.1.2 --locked
+          cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" >/dev/null
 
-      - name: Run Rust unit tests for orbitleaf-flutter
-        run: cargo test -p orbitleaf-flutter
-
-      - name: Install Flutter dependencies and run tests
+      - name: Generate FRB bindings and run Flutter tests
         working-directory: apps/orbitleaf-flutter
         run: |
           flutter pub get
+          flutter_rust_bridge_codegen generate
           flutter test
+
+      - name: Run Rust unit tests for orbitleaf-flutter
+        run: cargo test -p orbitleaf-flutter
 
       - name: Build Rust native library (arm64-v8a)
         working-directory: apps/orbitleaf-flutter

@@ -1,10 +1,111 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:orbitleaf/bridge/engine_bridge.dart';
 import 'package:orbitleaf/models/document_models.dart';
 import 'package:orbitleaf/state/app_controller.dart';
 import 'package:orbitleaf/ui/app_root.dart';
+
+class _TestEngineBridge implements EngineBridge {
+  int _nextId = 1;
+
+  @override
+  Future<String> engineVersion() async => '0.18.1-test';
+
+  @override
+  Future<DocumentInfo> openPath(String path, {String? password}) async {
+    final name =
+        path.split('/').last.isEmpty ? 'document.pdf' : path.split('/').last;
+    return DocumentInfo(
+      id: _nextId++,
+      name: name,
+      path: path,
+      hasOutline: true,
+      pages: const [
+        PageInfo(width: 595, height: 842, label: '1'),
+        PageInfo(width: 595, height: 842, label: '2'),
+        PageInfo(width: 595, height: 842, label: '3'),
+      ],
+    );
+  }
+
+  @override
+  Future<DocumentInfo> openBytes(
+    String name,
+    Uint8List bytes, {
+    String? password,
+  }) async {
+    return DocumentInfo(
+      id: _nextId++,
+      name: name,
+      pages: const [PageInfo(width: 595, height: 842, label: '1')],
+      fileSize: bytes.length,
+    );
+  }
+
+  @override
+  Future<void> close(int docId) async {}
+
+  @override
+  Future<List<OutlineEntry>> outline(int docId) async => const [
+        OutlineEntry(title: 'Cover', level: 0, page: 0, children: 0),
+        OutlineEntry(title: 'Chapter 1', level: 0, page: 1, children: 1),
+        OutlineEntry(title: 'Section 1.1', level: 1, page: 2, children: 0),
+      ];
+
+  @override
+  Future<RenderedImage> renderPage(
+    int docId,
+    int page, {
+    double scale = 1.0,
+    bool preview = false,
+  }) async {
+    const w = 16;
+    const h = 16;
+    return RenderedImage(
+      width: w,
+      height: h,
+      rgba: Uint8List.fromList(List.filled(w * h * 4, 255)),
+    );
+  }
+
+  @override
+  Future<UniversalDocument> readUniversal(String path) async {
+    final name = path.split('/').last;
+    final fmt = DocumentFormat.fromPath(path);
+    if (fmt == DocumentFormat.spreadsheet) {
+      return UniversalDocument(
+        title: name,
+        format: fmt.badge,
+        sheets: const [
+          UniversalSheet(
+            name: 'Sheet 1',
+            rows: [
+              ['Item', 'Status', 'Value'],
+              ['OrbitLeaf', 'Ready', '100%'],
+            ],
+          ),
+        ],
+      );
+    }
+    return UniversalDocument(
+      title: name,
+      format: fmt.badge,
+      chapters: [
+        UniversalChapter(
+          title: '$name — Section 1',
+          text: 'Opened $name in OrbitLeaf universal reader.',
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<String> execute(String tool, String argsJson) async => '{}';
+}
 
 void main() {
   setUp(() {
@@ -12,7 +113,7 @@ void main() {
   });
 
   testWidgets('Home tabs switch and open document into multi-tab viewer', (tester) async {
-    final controller = AppController();
+    final controller = AppController(bridge: _TestEngineBridge());
     await tester.pumpWidget(AppRoot(controller: controller));
 
     expect(find.text('No open documents'), findsOneWidget);
@@ -45,7 +146,7 @@ void main() {
   });
 
   test('AppController persists reading progress and deduplicates open tabs', () async {
-    final controller = AppController();
+    final controller = AppController(bridge: _TestEngineBridge());
     await controller.openPath('/tmp/a.pdf');
     await controller.openPath('/tmp/b.pdf');
     expect(controller.tabs.length, 2);
@@ -64,13 +165,13 @@ void main() {
 
     // Reopening /tmp/b.pdf in a fresh controller restores page 2 progress.
     await Future<void>.delayed(const Duration(milliseconds: 50));
-    final restored = AppController();
+    final restored = AppController(bridge: _TestEngineBridge());
     await restored.openPath('/tmp/b.pdf');
     expect(restored.activeTab?.currentPage, 2);
   });
 
   testWidgets('Opens EPUB and XLSX documents in multi-tab UniversalReader', (tester) async {
-    final controller = AppController();
+    final controller = AppController(bridge: _TestEngineBridge());
     await tester.pumpWidget(AppRoot(controller: controller));
 
     await tester.runAsync(() => controller.openPath('/books/novel.epub'));

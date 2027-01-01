@@ -40,9 +40,21 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install Flutter dependencies
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ci-flutter-rust
+
+      - name: Install flutter_rust_bridge_codegen
+        run: cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked
+
+      - name: Install Flutter dependencies and generate FRB bindings
         working-directory: apps/orbitleaf-flutter
-        run: flutter pub get
+        run: |
+          flutter pub get
+          flutter_rust_bridge_codegen generate
 
       - name: Analyze Dart code
         working-directory: apps/orbitleaf-flutter
