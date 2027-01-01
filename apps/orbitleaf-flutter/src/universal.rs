@@ -9,7 +9,6 @@
     clippy::unreachable
 )]
 
-use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
@@ -270,9 +269,7 @@ fn read_ods(path: &Path, title: String) -> Result<UniversalDocument, FlutterErro
                 _ => {}
             },
             Ok(Event::Text(t)) if in_cell => {
-                if let Ok(s) = std::str::from_utf8(t.as_ref()) {
-                    cell_buf.push_str(s);
-                }
+                cell_buf.push_str(t.as_ref());
             }
             Ok(Event::End(e)) => match e.local_name().as_ref() {
                 b"table-cell" => {
@@ -318,9 +315,7 @@ fn parse_shared_strings(xml: &str) -> Vec<String> {
                 buf.clear();
             }
             Ok(Event::Text(t)) if in_si => {
-                if let Ok(s) = std::str::from_utf8(t.as_ref()) {
-                    buf.push_str(s);
-                }
+                buf.push_str(t.as_ref());
             }
             Ok(Event::End(e)) if e.local_name().as_ref() == b"si" => {
                 in_si = false;
@@ -360,9 +355,7 @@ fn parse_xlsx_sheet(xml: &str, shared: &[String]) -> Vec<Vec<String>> {
                 _ => {}
             },
             Ok(Event::Text(t)) if in_v => {
-                if let Ok(s) = std::str::from_utf8(t.as_ref()) {
-                    v_buf.push_str(s);
-                }
+                v_buf.push_str(t.as_ref());
             }
             Ok(Event::End(e)) => match e.local_name().as_ref() {
                 b"v" | b"t" => {
@@ -407,9 +400,7 @@ fn extract_paragraphs(xml: &str, para_tag: &[u8]) -> String {
                 current.clear();
             }
             Ok(Event::Text(t)) if in_para => {
-                if let Ok(s) = std::str::from_utf8(t.as_ref()) {
-                    current.push_str(s);
-                }
+                current.push_str(t.as_ref());
             }
             Ok(Event::End(e)) if e.local_name().as_ref() == para_tag => {
                 in_para = false;
@@ -432,34 +423,34 @@ fn strip_xml_text(xml: &str) -> String {
     let mut out = String::new();
     let mut reader = Reader::from_str(xml);
     let mut skip = false;
-    let _entities: HashMap<&str, &str> = HashMap::new();
     loop {
         match reader.read_event() {
             Ok(Event::Start(e)) => {
                 let name = e.local_name();
-                if name.as_ref() == b"script" || name.as_ref() == b"style" {
+                if name.into_inner() == b"script" || name.into_inner() == b"style" {
                     skip = true;
                 }
             }
             Ok(Event::End(e)) => {
                 let name = e.local_name();
-                if name.as_ref() == b"script" || name.as_ref() == b"style" {
+                if name.into_inner() == b"script" || name.into_inner() == b"style" {
                     skip = false;
-                } else if matches!(name.as_ref(), b"p" | b"div" | b"h1" | b"h2" | b"h3" | b"li" | b"br")
-                    && !out.ends_with('\n')
+                } else if matches!(
+                    name.into_inner(),
+                    b"p" | b"div" | b"h1" | b"h2" | b"h3" | b"li" | b"br"
+                ) && !out.ends_with('\n')
                 {
                     out.push('\n');
                 }
             }
             Ok(Event::Text(t)) if !skip => {
-                if let Ok(s) = std::str::from_utf8(t.as_ref()) {
-                    let trimmed = s.trim();
-                    if !trimmed.is_empty() {
-                        if !out.is_empty() && !out.ends_with('\n') {
-                            out.push(' ');
-                        }
-                        out.push_str(trimmed);
+                let s: &str = t.as_ref();
+                let trimmed = s.trim();
+                if !trimmed.is_empty() {
+                    if !out.is_empty() && !out.ends_with('\n') {
+                        out.push(' ');
                     }
+                    out.push_str(trimmed);
                 }
             }
             Ok(Event::Eof) | Err(_) => break,
