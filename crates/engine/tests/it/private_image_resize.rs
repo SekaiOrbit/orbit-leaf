@@ -20,7 +20,7 @@ fn near(actual: [f64; 4], expected: [f64; 4]) {
 #[test]
 #[ignore = "requires an explicitly supplied local PDF with cropped artwork"]
 fn private_cropped_images_resize_save_reopen_and_undo() {
-    let path = std::env::var("PDFCRAFT_CLIPPED_ARTWORK_PDF").expect("supply a local PDF path");
+    let path = std::env::var("ORBITLEAF_CLIPPED_ARTWORK_PDF").expect("supply a local PDF path");
     let original = Arc::new(std::fs::read(&path).unwrap());
     let mut session = Session::new();
     let id = session.open("private.pdf", None, original.clone(), None).unwrap();

@@ -278,7 +278,7 @@ fn rewritten_inline_image_pixels_survive_saving_and_reopening_a_pdf() {
         let Object::Stream(stream) = &*content else { panic!("page content stream") };
         assert_eq!(parse(&stream.decoded_strict().unwrap()).ops[2].inline.as_ref().unwrap().1, b" EI ");
         // Opt-in artifacts for independent readers/renderers; synthetic PDFs are never committed.
-        if let Some(dir) = std::env::var_os("PDFCRAFT_INLINE_FIXTURE_DIR") {
+        if let Some(dir) = std::env::var_os("ORBITLEAF_INLINE_FIXTURE_DIR") {
             let dir = std::path::PathBuf::from(dir);
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(dir.join("original.pdf"), inline_pdf(original, false)).unwrap();

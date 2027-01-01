@@ -1,4 +1,4 @@
-//! External oracle processes: independent implementations PdfCraft checks its own output against.
+//! External oracle processes: independent implementations OrbitLeaf checks its own output against.
 //!
 //! An oracle is only worth having when it runs. Before this crate every test that wanted one
 //! probed for it by hand and decided on its own what to do when it was missing, and the common
@@ -36,7 +36,7 @@ use std::process::Command;
 /// Any value counts, including `0` — the same convention as `CRAFT_FONTS_REQUIRED`, which this
 /// deliberately mirrors. The surprising half of that convention errs toward *requiring* an oracle,
 /// which is the safe direction for a gate whose whole purpose is to stop absence passing quietly.
-pub const REQUIRED_VAR: &str = "PDFCRAFT_ORACLES_REQUIRED";
+pub const REQUIRED_VAR: &str = "ORBITLEAF_ORACLES_REQUIRED";
 
 /// An external program found on `PATH`, ready to run.
 #[derive(Debug, Clone, PartialEq, Eq)]

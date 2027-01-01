@@ -127,9 +127,9 @@ fn atomic_saves_keep_finder_tags_and_binary_extended_attributes() {
     let dir = test_dir("xattrs");
     let target = dir.join("out.pdf");
     let attributes: &[(&str, &[u8])] = &[
-        ("com.apple.metadata:_kMDItemUserTags", b"<plist version=\"1.0\"><array><string>PdfCraft\n6</string></array></plist>"),
-        ("com.pdfcraft.test.binary", b"\0\xff\x80original\0"),
-        ("com.pdfcraft.test.empty", b""),
+        ("com.apple.metadata:_kMDItemUserTags", b"<plist version=\"1.0\"><array><string>OrbitLeaf\n6</string></array></plist>"),
+        ("com.orbitleaf.test.binary", b"\0\xff\x80original\0"),
+        ("com.orbitleaf.test.empty", b""),
     ];
     std::fs::write(&target, b"OLD").unwrap();
     for (name, value) in attributes {
@@ -172,12 +172,12 @@ fn a_failed_flush_keeps_the_original_extended_attributes() {
     let dir = test_dir("xattrs-flush");
     let target = dir.join("out.pdf");
     std::fs::write(&target, b"OLD").unwrap();
-    setxattr(&target, "com.pdfcraft.test", b"original", XattrFlags::empty()).unwrap();
+    setxattr(&target, "com.orbitleaf.test", b"original", XattrFlags::empty()).unwrap();
     let e = write_atomically_with(&target, b"NEW", StagingName::TagThenSuffix, [9], |_| Err(std::io::Error::other("flush refused"))).unwrap_err();
     assert!(e.to_string().contains("flush refused"));
     assert_eq!(std::fs::read(&target).unwrap(), b"OLD");
     let mut value = [0u8; 64];
-    let len = getxattr(&target, "com.pdfcraft.test", &mut value[..]).unwrap();
+    let len = getxattr(&target, "com.orbitleaf.test", &mut value[..]).unwrap();
     assert_eq!(&value[..len], b"original");
     assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
     std::fs::remove_dir_all(dir).unwrap();
@@ -280,7 +280,7 @@ fn replacing_a_symlink_does_not_copy_attributes_from_its_referent() {
     let dir = test_dir("xattrs-symlink");
     let outside = test_dir("xattrs-outside").join("private.pdf");
     std::fs::write(&outside, b"PRIVATE").unwrap();
-    setxattr(&outside, "com.pdfcraft.test", b"private metadata", XattrFlags::empty()).unwrap();
+    setxattr(&outside, "com.orbitleaf.test", b"private metadata", XattrFlags::empty()).unwrap();
     let target = dir.join("out.pdf");
     std::os::unix::fs::symlink(&outside, &target).unwrap();
     write_atomically(&target, b"NEW", StagingName::TagThenSuffix).unwrap();
@@ -288,8 +288,8 @@ fn replacing_a_symlink_does_not_copy_attributes_from_its_referent() {
     assert_eq!(std::fs::read(&target).unwrap(), b"NEW");
     assert!(!target.symlink_metadata().unwrap().file_type().is_symlink());
     let mut bytes = [0u8; 64];
-    assert_eq!(getxattr(&target, "com.pdfcraft.test", &mut bytes[..]).unwrap_err(), rustix::io::Errno::NOATTR);
-    let len = getxattr(&outside, "com.pdfcraft.test", &mut bytes[..]).unwrap();
+    assert_eq!(getxattr(&target, "com.orbitleaf.test", &mut bytes[..]).unwrap_err(), rustix::io::Errno::NOATTR);
+    let len = getxattr(&outside, "com.orbitleaf.test", &mut bytes[..]).unwrap();
     assert_eq!(&bytes[..len], b"private metadata");
     std::fs::remove_dir_all(dir).unwrap();
     std::fs::remove_dir_all(outside.parent().unwrap()).unwrap();

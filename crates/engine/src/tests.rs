@@ -739,7 +739,7 @@ trailer << /Root 1 0 R >>
         .render(orbitleaf_render::RenderRequest { page: 0, scale: 1.0, ..Default::default() });
     assert!(probe.error.is_none(), "{:?}", probe.error);
     if inked(&probe.rgba) < 300 {
-        eprintln!("no installed Traditional Chinese face (or PDFCRAFT_SYSTEM_FONTS=0): skipped");
+        eprintln!("no installed Traditional Chinese face (or ORBITLEAF_SYSTEM_FONTS=0): skipped");
         return;
     }
     assert!(inked(&viewer.rgba) > 300, "the viewer's pool draws it with the installed face ({} dark pixels)", inked(&viewer.rgba));
@@ -5476,7 +5476,7 @@ fn scripts_in_an_xfa_form_see_the_xfa_plugin_installed() {
     assert_eq!((o.error, o.result.as_deref()), (None, Some("undefined number 3.5")));
 }
 
-/// #3940: a document-level script that defines the helper and then calls a method PdfCraft lacks
+/// #3940: a document-level script that defines the helper and then calls a method OrbitLeaf lacks
 /// (an Acrobat form copying a button icon at open) left every calculated field blank. The
 /// helper stays defined, the form calculates, and the error is reported once.
 #[test]
@@ -5926,7 +5926,7 @@ fn exporting_office_files_keeps_images() {
     assert!(docx.windows(16).any(|w| w == b"word/media/image"));
     let pptx = d.export_office(compare::OfficeFormat::Pptx);
     assert!(pptx.windows(15).any(|w| w == b"ppt/media/image"));
-    if let Ok(dir) = std::env::var("PDFCRAFT_EXPORT_DIR") {
+    if let Ok(dir) = std::env::var("ORBITLEAF_EXPORT_DIR") {
         std::fs::write(format!("{dir}/pic.docx"), &docx).unwrap();
     }
     assert!(String::from_utf8(d.export_office(compare::OfficeFormat::Html)).unwrap().contains("data:image/png;base64,"));
@@ -9109,7 +9109,7 @@ fn synthetic_acroform(field_count: usize, calculation_count: usize) -> Vec<u8> {
 fn acroform_interaction_benchmark() {
     let bytes = Arc::new(synthetic_acroform(3129, 190));
     // Optional local export for comparing CLI build profiles. Never overwrite an input.
-    if let Some(path) = std::env::var_os("PDFCRAFT_BENCH_EXPORT") {
+    if let Some(path) = std::env::var_os("ORBITLEAF_BENCH_EXPORT") {
         use std::io::Write;
         let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(path).unwrap();
         file.write_all(&bytes).unwrap();

@@ -87,7 +87,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("testkit", Class::Testkit),
     ("oracle", Class::Testkit),
     // L8 apps + tooling
-    ("pdfcraft", Class::Exempt),
+    ("orbitleaf", Class::Exempt),
     ("cli", Class::Exempt),
     ("web", Class::Exempt),
     ("xtask", Class::Exempt),
@@ -289,7 +289,7 @@ mod tests {
             c("orbitleaf-render", &[("hayro", Normal, false), ("lopdf", Normal, false)]),
             c("orbitleaf-engine", &[("orbitleaf-render", Normal, true)]),
             c("orbitleaf-ui-egui", &[("orbitleaf-engine", Normal, true), ("egui", Normal, false), ("egui_kittest", Dev, false)]),
-            c("pdfcraft", &[("orbitleaf-ui-egui", Normal, true)]),
+            c("orbitleaf", &[("orbitleaf-ui-egui", Normal, true)]),
         ];
         assert!(check(&g).is_empty(), "{:?}", check(&g));
     }
@@ -356,7 +356,7 @@ mod tests {
 
     #[test]
     fn apps_exempt() {
-        for app in ["pdfcraft", "orbitleaf-cli", "orbitleaf-web", "xtask"] {
+        for app in ["orbitleaf", "orbitleaf-cli", "orbitleaf-web", "xtask"] {
             assert!(check(&[c(app, &[("egui", Normal, false), ("orbitleaf-ui-egui", Normal, true)])]).is_empty());
         }
     }

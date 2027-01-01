@@ -1,4 +1,4 @@
-//! PdfCraft Flutter bridge: exposes the pure-Rust PDF engine and headless automation
+//! OrbitLeaf Flutter bridge: exposes the pure-Rust PDF engine and headless automation
 //! tools for Flutter (via `flutter_rust_bridge` codegen on desktop/CI).
 //!
 //! Step 1: Core session lifecycle, document metadata, outline, page rendering,

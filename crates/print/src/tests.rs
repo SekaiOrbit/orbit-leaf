@@ -325,10 +325,10 @@ fn a_job_names_its_title_and_owner_to_the_spooler() {
 
     let named = args_for("Q3 report: a/b=\"c\".pdf", None);
     assert_eq!(option(&named, "PMJobName").as_deref(), Some("Q3_report__a_b__c_.pdf"), "what lp can't be given becomes _");
-    assert_eq!(option(&named, "PMJobOwner").as_deref(), Some("PdfCraft"), "no owner known: the filter still gets one");
+    assert_eq!(option(&named, "PMJobOwner").as_deref(), Some("OrbitLeaf"), "no owner known: the filter still gets one");
 
     for nothing_left in ["", "   ", "見積書", "/:=\""] {
-        assert_eq!(option(&args_for(nothing_left, Some("")), "PMJobName").as_deref(), Some("PdfCraft"), "{nothing_left:?}");
+        assert_eq!(option(&args_for(nothing_left, Some("")), "PMJobName").as_deref(), Some("OrbitLeaf"), "{nothing_left:?}");
     }
     assert_eq!(option(&args_for("見積書2.pdf", None), "PMJobName").as_deref(), Some("___2.pdf"), "a part of it is kept");
     let long = option(&args_for(&format!("a{}", "é".repeat(200)), None), "PMJobName").unwrap_or_default();
@@ -339,8 +339,8 @@ fn a_job_names_its_title_and_owner_to_the_spooler() {
         assert_eq!(option(&args_for(title, None), "PMJobName").as_deref(), Some(name), "{title:?}");
     }
     for boolean in ["true", "TRUE", "false", "False"] {
-        assert_eq!(option(&args_for(boolean, Some(boolean)), "PMJobName").as_deref(), Some("PdfCraft"), "{boolean:?}");
-        assert_eq!(option(&args_for(boolean, Some(boolean)), "PMJobOwner").as_deref(), Some("PdfCraft"), "{boolean:?}");
+        assert_eq!(option(&args_for(boolean, Some(boolean)), "PMJobName").as_deref(), Some("OrbitLeaf"), "{boolean:?}");
+        assert_eq!(option(&args_for(boolean, Some(boolean)), "PMJobOwner").as_deref(), Some("OrbitLeaf"), "{boolean:?}");
     }
     assert_eq!(option(&args_for("true.pdf", None), "PMJobName").as_deref(), Some("true.pdf"), "only the bare word is a boolean");
 }
@@ -370,7 +370,7 @@ fn a_job_keeps_the_title_and_owner_it_already_sets() {
 #[test]
 fn a_submitted_job_reaches_lp_named() {
     const TEST: &str = "tests::a_submitted_job_reaches_lp_named";
-    if let Ok(way) = std::env::var("PDFCRAFT_SUBMIT_TO_STAND_IN") {
+    if let Ok(way) = std::env::var("ORBITLEAF_SUBMIT_TO_STAND_IN") {
         let job = Job { title: "memo.pdf".into(), ..Job::default() };
         let sent = match way.as_str() {
             "submit" => spool::submit(b"%PDF-1.7", &job),
@@ -393,7 +393,7 @@ fn a_submitted_job_reaches_lp_named() {
         let this = std::env::current_exe().expect("this test binary");
         let child = std::process::Command::new(this)
             .args(["--exact", TEST, "--nocapture"])
-            .env("PDFCRAFT_SUBMIT_TO_STAND_IN", way)
+            .env("ORBITLEAF_SUBMIT_TO_STAND_IN", way)
             .env("PATH", &dir)
             .env("USER", "sam")
             .output()
@@ -614,8 +614,8 @@ fn printer_option_defaults_and_job_arguments() {
 mod cups_options {
     use crate::spool;
 
-    const RECORD: &str = "PDFCRAFT_LPOPTIONS_TEST_RECORD";
-    const ANSWER: &str = "PDFCRAFT_LPOPTIONS_TEST_ANSWER";
+    const RECORD: &str = "ORBITLEAF_LPOPTIONS_TEST_RECORD";
+    const ANSWER: &str = "ORBITLEAF_LPOPTIONS_TEST_ANSWER";
     /// Generous: these tests are about what is read, not how long it takes.
     const LIMIT: std::time::Duration = std::time::Duration::from_secs(60);
 
@@ -967,7 +967,7 @@ fn imposed_pages_preserve_large_user_unit_matrices() {
 /// `output_within` (#1818): the bounded wait every platform's `lpoptions` call goes through.
 #[cfg(not(target_arch = "wasm32"))]
 mod bounded_commands {
-    const MODE: &str = "PDFCRAFT_COMMAND_TEST_MODE";
+    const MODE: &str = "ORBITLEAF_COMMAND_TEST_MODE";
 
     /// The child process stands in for a command: it answers, or it never does.
     #[test]

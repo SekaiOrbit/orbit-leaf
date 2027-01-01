@@ -1,4 +1,4 @@
-//! orbitleaf-cli — headless PdfCraft.
+//! orbitleaf-cli — headless OrbitLeaf.
 //!
 //! Usage: `orbitleaf-cli --help`, which prints `USAGE` below.
 //!
@@ -94,7 +94,7 @@ orbitleaf-cli run    --script steps.json [--root DIR] [--report]
     "\
 orbitleaf-cli ui     --control FILE <method> [key=value …] [--out shot.png]
                                                            drive a running app started with --control FILE
-help and feedback: https://discord.gg/artcraft"
+help and feedback: https://github.com/SekaiOrbit"
 );
 
 fn main() -> ExitCode {

@@ -438,11 +438,11 @@ fn inserts_blank_page() {
 fn document_info_edits_round_trip_with_unicode() {
     let mut doc = open(fixture());
     set_info(&mut doc, "Title", "Résumé — 履歴書").unwrap();
-    set_info(&mut doc, "Author", "PdfCraft").unwrap();
+    set_info(&mut doc, "Author", "OrbitLeaf").unwrap();
     set_info(&mut doc, "Producer", "").unwrap(); // clearing removes the key
     let doc = save_and_reopen(&doc);
     assert_eq!(info(&doc, "Title").as_deref(), Some("Résumé — 履歴書"));
-    assert_eq!(info(&doc, "Author").as_deref(), Some("PdfCraft"));
+    assert_eq!(info(&doc, "Author").as_deref(), Some("OrbitLeaf"));
     assert_eq!(info(&doc, "Producer"), None);
 }
 
@@ -2817,7 +2817,7 @@ fn extract_still_prunes_separate_resources_when_many_pages_share_a_type3_font() 
 
 // Both sides of the comparison go through the same pdftoppm, so the assertion is about our two
 // documents rather than about Poppler's output, and no Poppler version can change the verdict.
-// It skips where pdftoppm is absent and fails where PDFCRAFT_ORACLES_REQUIRED is set.
+// It skips where pdftoppm is absent and fails where ORBITLEAF_ORACLES_REQUIRED is set.
 #[test]
 fn extract_type3_shared_xobjects_matches_poppler_pixels() {
     let pdftoppm = orbitleaf_oracle::or_skip!(orbitleaf_oracle::pdftoppm());

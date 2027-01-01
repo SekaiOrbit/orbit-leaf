@@ -39,4 +39,4 @@ flutter build apk --release --target-platform android-arm64
 
 Dual-licensed under **MIT OR Apache-2.0** ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)).
 
-The Rust PDF core engine is based on PdfCraft by the ArtCraft team (MIT OR Apache-2.0). See [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md) for third-party notices.
+The Rust PDF core engine is based on OrbitLeaf by the SekaiOrbit team (MIT OR Apache-2.0). See [NOTICE](NOTICE) and [ATTRIBUTION.md](ATTRIBUTION.md) for third-party notices.
