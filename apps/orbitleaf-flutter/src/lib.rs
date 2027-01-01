@@ -228,6 +228,15 @@ impl FlutterSession {
         a.session().docs().iter().map(doc_info).collect()
     }
 
+    /// Document `doc`'s bookmarks/table of contents, flattened in reading order.
+    pub fn outline(&self, doc: u64) -> Result<Vec<OutlineEntry>, FlutterError> {
+        self.with_doc(doc, |d| {
+            let mut out = Vec::new();
+            flatten_outline(&d.info.outline, 0, &mut out);
+            out
+        })
+    }
+
     /// Render a single page at `scale` (1.0 = 72 DPI) to RGBA bytes.
     pub fn render_page(
         &self,
@@ -326,6 +335,27 @@ fn doc_info(d: &Document) -> DocumentInfo {
         redo: d.can_redo().map(str::to_string),
         has_outline: !info.outline.is_empty(),
         generation: d.edit_generation(),
+    }
+}
+
+const OUTLINE_DEPTH: u32 = 32;
+
+fn flatten_outline(
+    items: &[orbitleaf_render::OutlineItem],
+    level: u32,
+    out: &mut Vec<OutlineEntry>,
+) {
+    if level > OUTLINE_DEPTH {
+        return;
+    }
+    for item in items {
+        out.push(OutlineEntry {
+            title: item.title.clone(),
+            level,
+            page: item.page.and_then(|p| u32::try_from(p).ok()),
+            children: u32::try_from(item.children.len()).unwrap_or(u32::MAX),
+        });
+        flatten_outline(&item.children, level.saturating_add(1), out);
     }
 }
 

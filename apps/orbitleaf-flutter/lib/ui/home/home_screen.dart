@@ -58,7 +58,7 @@ class HomeScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: c.button,
         foregroundColor: Colors.white,
-        onPressed: () => controller.openPath('/sample/document.pdf'),
+        onPressed: controller.pickAndOpenFile,
         icon: const Icon(Icons.folder_open),
         label: const Text('Open'),
       ),
@@ -100,7 +100,10 @@ class _HomeBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pdfColors;
-    if (controller.tabs.isEmpty && controller.recentFiles.isEmpty) {
+    final openTabs = controller.tabs;
+    final recents = controller.recentFiles;
+
+    if (openTabs.isEmpty && recents.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -127,7 +130,7 @@ class _HomeBody extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Open PDF, EPUB, Word, Excel, PowerPoint, or LibreOffice files.',
+                'Tap Open to read PDFs and documents with multi-tab progress.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: c.textSecondary, fontSize: 14),
               ),
@@ -137,45 +140,103 @@ class _HomeBody extends StatelessWidget {
       );
     }
 
-    return ListView.separated(
+    return ListView(
       padding: const EdgeInsets.all(16),
-      itemCount: controller.tabs.length,
-      separatorBuilder: (_, __) => Divider(color: c.divider, height: 1),
-      itemBuilder: (context, index) {
-        final tab = controller.tabs[index];
-        final pct = (tab.progressFraction * 100).round();
-        return ListTile(
-          leading: CircleAvatar(
-            backgroundColor: c.red.withValues(alpha: 0.14),
-            child: Text(
-              tab.document.format.badge,
-              style: TextStyle(
-                color: c.red,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-              ),
+      children: [
+        if (openTabs.isNotEmpty) ...[
+          Text(
+            'Open Tabs',
+            style: TextStyle(
+              color: c.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          title: Text(tab.document.name, style: TextStyle(color: c.text)),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Page ${tab.currentPage + 1} of ${tab.document.pageCount} • $pct%',
+          const SizedBox(height: 8),
+          ...List.generate(openTabs.length, (index) {
+            final tab = openTabs[index];
+            final pct = (tab.progressFraction * 100).round();
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: c.red.withValues(alpha: 0.14),
+                child: Text(
+                  tab.document.format.badge,
+                  style: TextStyle(
+                    color: c.red,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              title: Text(tab.document.name, style: TextStyle(color: c.text)),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Page ${tab.currentPage + 1} of ${tab.document.pageCount} • $pct%',
+                    style: TextStyle(color: c.textSecondary, fontSize: 12),
+                  ),
+                  const SizedBox(height: 4),
+                  LinearProgressIndicator(
+                    value: tab.progressFraction,
+                    backgroundColor: c.surfaceRaised,
+                    color: c.accent,
+                    minHeight: 3,
+                  ),
+                ],
+              ),
+              trailing: IconButton(
+                icon: Icon(Icons.close, color: c.textSecondary, size: 18),
+                onPressed: () => controller.closeTab(index),
+              ),
+              onTap: () => controller.switchTab(index),
+            );
+          }),
+          const SizedBox(height: 16),
+        ],
+        if (recents.isNotEmpty) ...[
+          Text(
+            'Recent',
+            style: TextStyle(
+              color: c.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          ...recents.map((f) {
+            final pct = (f.progress * 100).round();
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: c.surfaceRaised,
+                child: Text(
+                  f.format.badge,
+                  style: TextStyle(
+                    color: c.red,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              title: Text(f.name, style: TextStyle(color: c.text)),
+              subtitle: Text(
+                'Progress: $pct%',
                 style: TextStyle(color: c.textSecondary, fontSize: 12),
               ),
-              const SizedBox(height: 4),
-              LinearProgressIndicator(
-                value: tab.progressFraction,
-                backgroundColor: c.surfaceRaised,
-                color: c.accent,
-                minHeight: 3,
+              trailing: IconButton(
+                icon: Icon(
+                  f.starred ? Icons.star : Icons.star_border,
+                  color: f.starred ? c.accent : c.textSecondary,
+                ),
+                onPressed: () => controller.toggleStar(f.key),
               ),
-            ],
-          ),
-          onTap: () => controller.switchTab(index),
-        );
-      },
+              onTap: () => controller.openPath(f.location),
+            );
+          }),
+        ],
+      ],
     );
   }
 }
@@ -188,9 +249,17 @@ class _FilesBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pdfColors;
     return Center(
-      child: Text(
-        'Device files browser (Step 2)',
-        style: TextStyle(color: c.textSecondary),
+      child: ElevatedButton.icon(
+        onPressed: controller.pickAndOpenFile,
+        icon: const Icon(Icons.folder_open),
+        label: Text(
+          'Browse Device Storage',
+          style: TextStyle(color: c.onAccent),
+        ),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: c.accent,
+          foregroundColor: c.onAccent,
+        ),
       ),
     );
   }
@@ -230,7 +299,7 @@ class _ToolsBody extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('$title — wired in next step')),
+                SnackBar(content: Text('$title — coming in next step')),
               );
             },
             child: Padding(

@@ -1,25 +1,37 @@
+import 'dart:async';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 
 import '../bridge/engine_bridge.dart';
 import '../models/document_models.dart';
+import '../services/reading_progress_store.dart';
 import '../theme/pdf_theme.dart';
 
 /// Top-level application state (mirrors AppViewModel.kt + multi-tab reader state).
 class AppController extends ChangeNotifier {
-  AppController({EngineBridge? bridge})
-      : _bridge = bridge ?? StubEngineBridge();
+  AppController({
+    EngineBridge? bridge,
+    ReadingProgressStore? store,
+  })  : _bridge = bridge ?? StubEngineBridge(),
+        _store = store ?? ReadingProgressStore() {
+    unawaited(_init());
+  }
 
   final EngineBridge _bridge;
+  final ReadingProgressStore _store;
 
   ThemeChoice _themeChoice = ThemeChoice.system;
   HomeTab _homeTab = HomeTab.home;
   final List<OpenTab> _tabs = [];
   int _activeTabIndex = -1;
   bool _inViewer = false;
+  bool _nightMode = false;
   String? _statusMessage;
+  List<FileRow> _recentFiles = const [];
+  List<OutlineEntry> _activeOutline = const [];
 
-  final List<FileRow> _recentFiles = const [];
-
+  EngineBridge get bridge => _bridge;
   ThemeChoice get themeChoice => _themeChoice;
   HomeTab get homeTab => _homeTab;
   List<OpenTab> get tabs => List.unmodifiable(_tabs);
@@ -29,12 +41,26 @@ class AppController extends ChangeNotifier {
           ? _tabs[_activeTabIndex]
           : null;
   bool get inViewer => _inViewer && activeTab != null;
+  bool get nightMode => _nightMode;
   String? get statusMessage => _statusMessage;
   List<FileRow> get recentFiles => _recentFiles;
+  List<OutlineEntry> get activeOutline => _activeOutline;
+
+  Future<void> _init() async {
+    _themeChoice = await _store.loadTheme();
+    _recentFiles = await _store.loadRecentFiles();
+    notifyListeners();
+  }
 
   void setThemeChoice(ThemeChoice choice) {
     if (_themeChoice == choice) return;
     _themeChoice = choice;
+    unawaited(_store.saveTheme(choice));
+    notifyListeners();
+  }
+
+  void toggleNightMode() {
+    _nightMode = !_nightMode;
     notifyListeners();
   }
 
@@ -44,19 +70,69 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> pickAndOpenFile() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const [
+          'pdf',
+          'epub',
+          'docx',
+          'xlsx',
+          'pptx',
+          'odt',
+          'ods',
+          'odp',
+          'md',
+          'txt',
+        ],
+      );
+      final path = result?.files.single.path;
+      if (path != null && path.isNotEmpty) {
+        await openPath(path);
+      }
+    } catch (e) {
+      _statusMessage = e.toString();
+      notifyListeners();
+    }
+  }
+
   Future<void> openPath(String path, {String? password}) async {
     final existingIdx = _tabs.indexWhere((t) => t.document.path == path);
     if (existingIdx != -1) {
       _activeTabIndex = existingIdx;
       _inViewer = true;
+      await _loadOutlineForActive();
       notifyListeners();
       return;
     }
     try {
       final doc = await _bridge.openPath(path, password: password);
-      _tabs.add(OpenTab(document: doc));
+      final saved = await _store.loadProgress(path);
+      final clampedPage = saved != null && doc.pageCount > 0
+          ? saved.page.clamp(0, doc.pageCount - 1)
+          : 0;
+      final tab = OpenTab(
+        document: doc,
+        currentPage: clampedPage,
+        scrollProgress: saved?.scrollProgress ?? 0.0,
+        zoom: saved?.zoom ?? 1.0,
+      );
+      _tabs.add(tab);
       _activeTabIndex = _tabs.length - 1;
       _inViewer = true;
+      _recentFiles = await _store.upsertRecent(
+        FileRow(
+          key: path,
+          name: doc.name,
+          location: path,
+          dateMillis: DateTime.now().millisecondsSinceEpoch,
+          sizeBytes: doc.fileSize,
+          format: doc.format,
+          progress: tab.progressFraction,
+        ),
+      );
+      await _loadOutlineForActive();
       notifyListeners();
     } catch (e) {
       _statusMessage = e.toString();
@@ -64,21 +140,69 @@ class AppController extends ChangeNotifier {
     }
   }
 
-  void switchTab(int index) {
+  Future<void> switchTab(int index) async {
     if (index < 0 || index >= _tabs.length) return;
     _activeTabIndex = index;
     _inViewer = true;
+    await _loadOutlineForActive();
     notifyListeners();
+  }
+
+  Future<void> _loadOutlineForActive() async {
+    final tab = activeTab;
+    if (tab == null) {
+      _activeOutline = const [];
+      return;
+    }
+    try {
+      _activeOutline = await _bridge.outline(tab.document.id);
+    } catch (_) {
+      _activeOutline = const [];
+    }
   }
 
   void updateProgress({int? page, double? scrollProgress, double? zoom}) {
     final current = activeTab;
     if (current == null) return;
-    _tabs[_activeTabIndex] = current.copyWith(
+    final updated = current.copyWith(
       currentPage: page ?? current.currentPage,
       scrollProgress: scrollProgress ?? current.scrollProgress,
       zoom: zoom ?? current.zoom,
     );
+    _tabs[_activeTabIndex] = updated;
+    final path = updated.document.path;
+    if (path != null) {
+      unawaited(
+        _store.saveProgress(
+          path,
+          page: updated.currentPage,
+          scrollProgress: updated.scrollProgress,
+          zoom: updated.zoom,
+        ),
+      );
+      unawaited(
+        _store
+            .upsertRecent(
+              FileRow(
+                key: path,
+                name: updated.document.name,
+                location: path,
+                dateMillis: DateTime.now().millisecondsSinceEpoch,
+                sizeBytes: updated.document.fileSize,
+                format: updated.document.format,
+                progress: updated.progressFraction,
+              ),
+            )
+            .then((list) {
+          _recentFiles = list;
+        }),
+      );
+    }
+    notifyListeners();
+  }
+
+  Future<void> toggleStar(String key) async {
+    _recentFiles = await _store.toggleStar(key);
     notifyListeners();
   }
 
@@ -89,8 +213,12 @@ class AppController extends ChangeNotifier {
     if (_tabs.isEmpty) {
       _activeTabIndex = -1;
       _inViewer = false;
+      _activeOutline = const [];
     } else if (_activeTabIndex >= _tabs.length) {
       _activeTabIndex = _tabs.length - 1;
+      await _loadOutlineForActive();
+    } else {
+      await _loadOutlineForActive();
     }
     notifyListeners();
   }
