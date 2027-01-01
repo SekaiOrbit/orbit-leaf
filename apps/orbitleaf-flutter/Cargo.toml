@@ -15,7 +15,7 @@ orbitleaf-engine = { workspace = true }
 orbitleaf-render = { workspace = true }
 orbitleaf-automation = { workspace = true }
 flutter_rust_bridge = "=2.13.0"
-quick-xml = "0.42"
+roxmltree = "0.21"
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }

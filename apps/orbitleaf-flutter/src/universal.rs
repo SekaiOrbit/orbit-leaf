@@ -1,4 +1,5 @@
-//! Permissive (MIT) universal document reader for EPUB, DOCX, ODT, XLSX, ODS, PPTX, ODP, CSV, MD, TXT, HTML.
+//! Permissive (MIT/Apache-2.0) universal document reader for EPUB, DOCX, ODT,
+//! XLSX, ODS, PPTX, ODP, CSV, MD, TXT, and HTML.
 #![forbid(unsafe_code)]
 #![deny(
     clippy::unwrap_used,
@@ -13,8 +14,7 @@ use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
-use quick_xml::Reader;
-use quick_xml::events::Event;
+use roxmltree::Document as XmlDoc;
 use zip::ZipArchive;
 
 use crate::api::FlutterError;
@@ -159,7 +159,7 @@ fn read_docx(path: &Path, title: String) -> Result<UniversalDocument, FlutterErr
     let mut zip = open_zip(path)?;
     let xml = read_zip_string(&mut zip, "word/document.xml")
         .ok_or_else(|| FlutterError::Open("missing word/document.xml".into()))?;
-    let text = extract_paragraphs(&xml, b"p");
+    let text = extract_paragraphs(&xml, "p");
     Ok(UniversalDocument {
         title: title.clone(),
         format: "docx".into(),
@@ -181,7 +181,7 @@ fn read_pptx(path: &Path, title: String) -> Result<UniversalDocument, FlutterErr
         if let Some(xml) = read_zip_string(&mut zip, slide) {
             chapters.push(UniversalChapter {
                 title: format!("Slide {}", i.saturating_add(1)),
-                text: extract_paragraphs(&xml, b"p"),
+                text: extract_paragraphs(&xml, "p"),
             });
         }
     }
@@ -226,7 +226,7 @@ fn read_odf_text(path: &Path, title: String, ext: &str) -> Result<UniversalDocum
     let mut zip = open_zip(path)?;
     let xml = read_zip_string(&mut zip, "content.xml")
         .ok_or_else(|| FlutterError::Open("missing content.xml".into()))?;
-    let text = extract_paragraphs(&xml, b"p");
+    let text = extract_paragraphs(&xml, "p");
     Ok(UniversalDocument {
         title: title.clone(),
         format: ext.to_string(),
@@ -239,62 +239,41 @@ fn read_ods(path: &Path, title: String) -> Result<UniversalDocument, FlutterErro
     let mut zip = open_zip(path)?;
     let xml = read_zip_string(&mut zip, "content.xml")
         .ok_or_else(|| FlutterError::Open("missing content.xml".into()))?;
+    let Ok(doc) = XmlDoc::parse(&xml) else {
+        return Err(FlutterError::Open("invalid ODS content.xml".into()));
+    };
     let mut sheets = Vec::new();
-    let mut reader = Reader::from_str(&xml);
-    let mut current_sheet: Option<UniversalSheet> = None;
-    let mut current_row: Vec<String> = Vec::new();
-    let mut in_cell = false;
-    let mut cell_buf = String::new();
-
-    loop {
-        match reader.read_event() {
-            Ok(Event::Start(e)) => match e.local_name().as_ref() {
-                b"table" => {
-                    let name = e
-                        .attributes()
-                        .flatten()
-                        .find(|a| a.key.local_name().as_ref() == b"name")
-                        .and_then(|a| String::from_utf8(a.value.to_vec()).ok())
-                        .unwrap_or_else(|| format!("Sheet {}", sheets.len().saturating_add(1)));
-                    current_sheet = Some(UniversalSheet {
-                        name,
-                        rows: Vec::new(),
-                    });
-                }
-                b"table-row" => current_row.clear(),
-                b"table-cell" => {
-                    in_cell = true;
-                    cell_buf.clear();
-                }
-                _ => {}
-            },
-            Ok(Event::Text(t)) if in_cell => {
-                cell_buf.push_str(t.as_ref());
+    for table in doc
+        .descendants()
+        .filter(|n| n.is_element() && n.tag_name().name() == "table")
+    {
+        let name = table
+            .attribute("name")
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("Sheet {}", sheets.len().saturating_add(1)));
+        let mut rows = Vec::new();
+        for row_node in table
+            .children()
+            .filter(|n| n.is_element() && n.tag_name().name() == "table-row")
+        {
+            let mut row = Vec::new();
+            for cell in row_node
+                .children()
+                .filter(|n| n.is_element() && n.tag_name().name() == "table-cell")
+            {
+                let text: String = cell
+                    .descendants()
+                    .filter_map(|n| n.text())
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                row.push(text.trim().to_string());
             }
-            Ok(Event::End(e)) => match e.local_name().as_ref() {
-                b"table-cell" => {
-                    in_cell = false;
-                    current_row.push(cell_buf.trim().to_string());
-                }
-                b"table-row" => {
-                    if let Some(sheet) = current_sheet.as_mut()
-                        && !current_row.is_empty()
-                    {
-                        sheet.rows.push(current_row.clone());
-                    }
-                }
-                b"table" => {
-                    if let Some(sheet) = current_sheet.take() {
-                        sheets.push(sheet);
-                    }
-                }
-                _ => {}
-            },
-            Ok(Event::Eof) | Err(_) => break,
-            _ => {}
+            if row.iter().any(|c| !c.is_empty()) {
+                rows.push(row);
+            }
         }
+        sheets.push(UniversalSheet { name, rows });
     }
-
     Ok(UniversalDocument {
         title,
         format: "ods".into(),
@@ -304,160 +283,93 @@ fn read_ods(path: &Path, title: String) -> Result<UniversalDocument, FlutterErro
 }
 
 fn parse_shared_strings(xml: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut reader = Reader::from_str(xml);
-    let mut in_si = false;
-    let mut buf = String::new();
-    loop {
-        match reader.read_event() {
-            Ok(Event::Start(e)) if e.local_name().as_ref() == b"si" => {
-                in_si = true;
-                buf.clear();
-            }
-            Ok(Event::Text(t)) if in_si => {
-                buf.push_str(t.as_ref());
-            }
-            Ok(Event::End(e)) if e.local_name().as_ref() == b"si" => {
-                in_si = false;
-                out.push(buf.clone());
-            }
-            Ok(Event::Eof) | Err(_) => break,
-            _ => {}
-        }
-    }
-    out
+    let Ok(doc) = XmlDoc::parse(xml) else {
+        return Vec::new();
+    };
+    doc.descendants()
+        .filter(|n| n.is_element() && n.tag_name().name() == "si")
+        .map(|si| {
+            si.descendants()
+                .filter_map(|n| n.text())
+                .collect::<String>()
+        })
+        .collect()
 }
 
 fn parse_xlsx_sheet(xml: &str, shared: &[String]) -> Vec<Vec<String>> {
+    let Ok(doc) = XmlDoc::parse(xml) else {
+        return Vec::new();
+    };
     let mut rows = Vec::new();
-    let mut reader = Reader::from_str(xml);
-    let mut current_row: Vec<String> = Vec::new();
-    let mut cell_type = String::new();
-    let mut in_v = false;
-    let mut v_buf = String::new();
-
-    loop {
-        match reader.read_event() {
-            Ok(Event::Start(e)) => match e.local_name().as_ref() {
-                b"row" => current_row.clear(),
-                b"c" => {
-                    cell_type = e
-                        .attributes()
-                        .flatten()
-                        .find(|a| a.key.local_name().as_ref() == b"t")
-                        .and_then(|a| String::from_utf8(a.value.to_vec()).ok())
-                        .unwrap_or_default();
-                }
-                b"v" | b"t" => {
-                    in_v = true;
-                    v_buf.clear();
-                }
-                _ => {}
-            },
-            Ok(Event::Text(t)) if in_v => {
-                v_buf.push_str(t.as_ref());
-            }
-            Ok(Event::End(e)) => match e.local_name().as_ref() {
-                b"v" | b"t" => {
-                    in_v = false;
-                    let val = if cell_type == "s" {
-                        v_buf
-                            .trim()
-                            .parse::<usize>()
-                            .ok()
-                            .and_then(|i| shared.get(i))
-                            .cloned()
-                            .unwrap_or_default()
-                    } else {
-                        v_buf.trim().to_string()
-                    };
-                    current_row.push(val);
-                    cell_type.clear();
-                }
-                b"row" => {
-                    if !current_row.is_empty() {
-                        rows.push(current_row.clone());
-                    }
-                }
-                _ => {}
-            },
-            Ok(Event::Eof) | Err(_) => break,
-            _ => {}
+    for row_node in doc
+        .descendants()
+        .filter(|n| n.is_element() && n.tag_name().name() == "row")
+    {
+        let mut row = Vec::new();
+        for cell in row_node
+            .children()
+            .filter(|n| n.is_element() && n.tag_name().name() == "c")
+        {
+            let is_shared = cell.attribute("t") == Some("s");
+            let raw: String = cell
+                .descendants()
+                .filter(|n| n.is_element() && matches!(n.tag_name().name(), "v" | "t"))
+                .filter_map(|n| n.text())
+                .collect();
+            let val = if is_shared {
+                raw.trim()
+                    .parse::<usize>()
+                    .ok()
+                    .and_then(|i| shared.get(i))
+                    .cloned()
+                    .unwrap_or_default()
+            } else {
+                raw.trim().to_string()
+            };
+            row.push(val);
+        }
+        if !row.is_empty() {
+            rows.push(row);
         }
     }
     rows
 }
 
-fn extract_paragraphs(xml: &str, para_tag: &[u8]) -> String {
-    let mut out = String::new();
-    let mut reader = Reader::from_str(xml);
-    let mut current = String::new();
-    let mut in_para = false;
-    loop {
-        match reader.read_event() {
-            Ok(Event::Start(e)) if e.local_name().as_ref() == para_tag => {
-                in_para = true;
-                current.clear();
-            }
-            Ok(Event::Text(t)) if in_para => {
-                current.push_str(t.as_ref());
-            }
-            Ok(Event::End(e)) if e.local_name().as_ref() == para_tag => {
-                in_para = false;
-                let trimmed = current.trim();
-                if !trimmed.is_empty() {
-                    if !out.is_empty() {
-                        out.push_str("\n\n");
-                    }
-                    out.push_str(trimmed);
-                }
-            }
-            Ok(Event::Eof) | Err(_) => break,
-            _ => {}
+fn extract_paragraphs(xml: &str, para_tag: &str) -> String {
+    let Ok(doc) = XmlDoc::parse(xml) else {
+        return String::new();
+    };
+    let mut paras = Vec::new();
+    for node in doc
+        .descendants()
+        .filter(|n| n.is_element() && n.tag_name().name() == para_tag)
+    {
+        let text: String = node.descendants().filter_map(|n| n.text()).collect();
+        let trimmed = text.trim();
+        if !trimmed.is_empty() {
+            paras.push(trimmed.to_string());
         }
     }
-    out
+    paras.join("\n\n")
 }
 
 fn strip_xml_text(xml: &str) -> String {
-    let mut out = String::new();
-    let mut reader = Reader::from_str(xml);
-    let mut skip = false;
-    loop {
-        match reader.read_event() {
-            Ok(Event::Start(e)) => {
-                let name = e.local_name();
-                if name.into_inner() == b"script" || name.into_inner() == b"style" {
-                    skip = true;
-                }
-            }
-            Ok(Event::End(e)) => {
-                let name = e.local_name();
-                if name.into_inner() == b"script" || name.into_inner() == b"style" {
-                    skip = false;
-                } else if matches!(
-                    name.into_inner(),
-                    b"p" | b"div" | b"h1" | b"h2" | b"h3" | b"li" | b"br"
-                ) && !out.ends_with('\n')
-                {
-                    out.push('\n');
-                }
-            }
-            Ok(Event::Text(t)) if !skip => {
-                let s: &str = t.as_ref();
-                let trimmed = s.trim();
-                if !trimmed.is_empty() {
-                    if !out.is_empty() && !out.ends_with('\n') {
-                        out.push(' ');
+    if let Ok(doc) = XmlDoc::parse(xml) {
+        let mut parts = Vec::new();
+        for node in doc.descendants() {
+            if let Some(t) = node.text() {
+                let parent = node.parent().map(|p| p.tag_name().name()).unwrap_or("");
+                if parent != "script" && parent != "style" {
+                    let trimmed = t.trim();
+                    if !trimmed.is_empty() {
+                        parts.push(trimmed);
                     }
-                    out.push_str(trimmed);
                 }
             }
-            Ok(Event::Eof) | Err(_) => break,
-            _ => {}
         }
+        return parts.join(" ");
     }
-    out
+    xml.to_string()
 }
 
 #[cfg(test)]
@@ -466,8 +378,8 @@ mod tests {
 
     #[test]
     fn extract_paragraphs_reads_xml_paragraphs() {
-        let xml = "<w:document><w:body><w:p><w:r><w:t>Hello</w:t></w:r></w:p><w:p><w:r><w:t>OrbitLeaf</w:t></w:r></w:p></w:body></w:document>";
-        assert_eq!(extract_paragraphs(xml, b"p"), "Hello\n\nOrbitLeaf");
+        let xml = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Hello</w:t></w:r></w:p><w:p><w:r><w:t>OrbitLeaf</w:t></w:r></w:p></w:body></w:document>"#;
+        assert_eq!(extract_paragraphs(xml, "p"), "Hello\n\nOrbitLeaf");
     }
 
     #[test]
