@@ -2,33 +2,20 @@
 resolver = "3"
 members = ["crates/*", "apps/*", "xtask"]
 exclude = ["vendor"]
-default-members = ["crates/*", "apps/pdfcraft", "apps/pdfcraft-cli", "xtask"]
+default-members = ["crates/*", "apps/pdfcraft-cli", "apps/pdfcraft-flutter", "xtask"]
 
 [workspace.package]
 version = "0.18.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/pdfcraft"
+repository = "https://github.com/SekaiOrbit/orbit-leaf"
 
 [workspace.dependencies]
-# Shared frontend components; engines remain independent of egui.
-craft-ui = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff", features = ["serde"] }
-# Quit the macOS way (#1136): ⌘Q asks about unsaved changes, and closing quits through `terminate:`.
-craft-quit = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff" }
-# One menu definition for the native macOS menu bar and the in-window bar elsewhere.
-craft-menu = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff" }
-craft-keymap = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff", default-features = false }
-# Interface translations: lookup, fallback, CLDR plurals and language names over the craft-i18n
-# catalogs that `crates/ui-egui/build.rs` embeds from `CRAFT_I18N_DIR` (storytold/craft-i18n, at
-# the commit in `craft-i18n.rev`). Already in the tree through craft-ui.
-craft-i18n = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff" }
 # Shared system spooler; document composition remains in pdfcraft-print.
 craft-print = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff" }
 # Whether a path stored in a document may be opened (GoToR link targets).
 craft-docpath = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff" }
-# craft-update: app-specific pretend versions apply to startup and manual checks.
-craft-update = { git = "https://github.com/storytold/craft-libs", version = "=0.1.0", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff", features = ["egui"] }
 # internal
 pdfcraft-geom = { path = "crates/geom", version = "0.18.1" }
 pdfcraft-filters = { path = "crates/filters", version = "0.18.1" }
@@ -61,7 +48,6 @@ pdfcraft-xfa = { path = "crates/xfa", version = "0.18.1" }
 pdfcraft-render = { path = "crates/render", version = "0.18.1" }
 pdfcraft-engine = { path = "crates/engine", version = "0.18.1" }
 pdfcraft-platform = { path = "crates/platform", version = "0.18.1" }
-pdfcraft-ui-egui = { path = "crates/ui-egui", version = "0.18.1" }
 pdfcraft-automation = { path = "crates/automation", version = "0.18.1", default-features = false }
 pdfcraft-prc = { path = "crates/prc", version = "0.18.1" }
 pdfcraft-prc-render = { path = "crates/prc-render", version = "0.18.1" }
@@ -89,15 +75,6 @@ chrono = { version = "0.4.45", default-features = false, features = ["std"] }
 
 # testing
 proptest = "1"
-
-# ui
-egui = "0.37"
-egui_extras = { version = "0.37", default-features = false, features = ["svg"] }
-eframe = { version = "0.37", default-features = false }
-egui_kittest = "0.37"
-rfd = "0.17"
-# Monotonic time for logic-only work on native and web (`App::logic` runs without a UI pass).
-web-time = "1.1"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
