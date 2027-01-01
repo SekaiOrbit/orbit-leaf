@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../state/app_controller.dart';
 import '../../theme/pdf_theme.dart';
+import 'annotation_toolbar.dart';
 import 'page_canvas.dart';
 
 /// Multi-tab document viewer with interactive page canvas, TOC drawer,
@@ -17,6 +18,7 @@ class ViewerScreen extends StatefulWidget {
 
 class _ViewerScreenState extends State<ViewerScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool _showAnnotate = false;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +49,14 @@ class _ViewerScreenState extends State<ViewerScreen> {
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Annotate & edit',
+            icon: Icon(
+              _showAnnotate ? Icons.edit : Icons.edit_outlined,
+              color: _showAnnotate ? c.accent : c.icon,
+            ),
+            onPressed: () => setState(() => _showAnnotate = !_showAnnotate),
+          ),
           IconButton(
             tooltip: 'Night reading mode',
             icon: Icon(
@@ -105,11 +115,18 @@ class _ViewerScreenState extends State<ViewerScreen> {
           ),
         ),
       ),
-      body: PageCanvas(
-        bridge: controller.bridge,
-        tab: active,
-        nightMode: controller.nightMode,
-        onPageChanged: (page) => controller.updateProgress(page: page),
+      body: Column(
+        children: [
+          if (_showAnnotate) AnnotationToolbar(controller: controller),
+          Expanded(
+            child: PageCanvas(
+              bridge: controller.bridge,
+              tab: active,
+              nightMode: controller.nightMode,
+              onPageChanged: (page) => controller.updateProgress(page: page),
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: BottomAppBar(
         color: c.navBand,

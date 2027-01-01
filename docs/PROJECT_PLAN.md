@@ -57,12 +57,13 @@ OrbitLeaf is dual-licensed under **MIT OR Apache-2.0** and is designed to allow 
   - Added `flutter_rust_bridge.yaml` and `flutter_rust_bridge: ^2.13.0` to `pubspec.yaml`.
   - Added Android `ACTION_VIEW` intent filters (`AndroidManifest.xml`) and `MainActivity.kt` `MethodChannel` + `AndroidIntentService` for opening PDFs/ebooks/Office files from external apps.
 
+- **Phase 4 — Core PDF Tools in Flutter (Done):**
+  - Built interactive `PdfToolKind` sheets (`lib/ui/tools/pdf_tools_screen.dart`) wired to `EngineBridge.execute(...)` for Compress (`doc_compress`), Organize/Rotate (`page_rotate`), PDF → Image (`export_images`), Image → PDF (`doc_create_from_images`), Merge (`doc_merge`), and Split (`doc_split`).
+  - Added lightweight `AnnotationToolbar` (`lib/ui/viewer/annotation_toolbar.dart`) in `ViewerScreen` for Notes (`comment_add`), quick Rotate, and Save (`doc_save`).
+
 ---
 
 ## 4. Planned Phases (Roadmap)
-- **Phase 4 — Core PDF Tools in Flutter:**
-  - Wire existing Rust engine tools (`orbitleaf-optimize`, `orbitleaf-organize`, `orbitleaf-export`, `orbitleaf-create`) into Flutter UI screens: Compress PDF, Organize/Arrange Pages, PDF → Image, Image → PDF, Merge/Split.
-  - Add lightweight annotations/overlays (`orbitleaf-annot`).
 - **Phase 5 — All-Format Document Readers (Permissive Licenses Only):**
   - **Ebooks & Text (`epub`, `md`, `txt`, `html`, `cbz`):** Offline WebView / permissive Rust+Dart parsers with reading progress.
   - **Spreadsheets (`xlsx`, `ods`, `csv`):** Pure-Rust `calamine` (MIT) → Flutter table viewer.

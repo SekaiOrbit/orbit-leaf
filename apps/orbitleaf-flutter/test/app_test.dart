@@ -36,6 +36,12 @@ void main() {
     await tester.tap(find.byTooltip('Night reading mode'));
     await tester.pump();
     expect(controller.nightMode, isTrue);
+
+    await tester.tap(find.byTooltip('Annotate & edit'));
+    await tester.pump();
+    expect(find.text('Note'), findsOneWidget);
+    expect(find.text('Rotate'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
   });
 
   test('AppController persists reading progress and deduplicates open tabs', () async {

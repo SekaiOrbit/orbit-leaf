@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/document_models.dart';
 import '../../state/app_controller.dart';
 import '../../theme/pdf_theme.dart';
+import '../tools/pdf_tools_screen.dart';
 
 /// Home shell with 4 bottom tabs: Home, Files, Tools, Search (mirrors HomeScreen.kt).
 class HomeScreen extends StatelessWidget {
@@ -269,18 +270,10 @@ class _ToolsBody extends StatelessWidget {
   const _ToolsBody({required this.controller});
   final AppController controller;
 
-  static const _tools = [
-    ('Compress PDF', Icons.compress, 'Reduce file size'),
-    ('Organize Pages', Icons.view_module_outlined, 'Reorder, rotate, delete'),
-    ('PDF to Image', Icons.image_outlined, 'Export pages as PNG/JPG'),
-    ('Image to PDF', Icons.picture_as_pdf_outlined, 'Combine images into PDF'),
-    ('Merge PDFs', Icons.call_merge, 'Combine multiple documents'),
-    ('Split PDF', Icons.call_split, 'Extract page ranges'),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final c = context.pdfColors;
+    const tools = PdfToolKind.values;
     return GridView.builder(
       padding: const EdgeInsets.all(16),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -289,29 +282,25 @@ class _ToolsBody extends StatelessWidget {
         mainAxisSpacing: 12,
         childAspectRatio: 1.35,
       ),
-      itemCount: _tools.length,
+      itemCount: tools.length,
       itemBuilder: (context, index) {
-        final (title, icon, subtitle) = _tools[index];
+        final kind = tools[index];
         return Material(
           color: c.surfaceRaised,
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('$title — coming in next step')),
-              );
-            },
+            onTap: () => showPdfToolSheet(context, controller, kind),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, color: c.accent, size: 26),
+                  Icon(kind.icon, color: c.accent, size: 26),
                   const SizedBox(height: 10),
                   Text(
-                    title,
+                    kind.title,
                     style: TextStyle(
                       color: c.text,
                       fontWeight: FontWeight.w600,
@@ -320,7 +309,7 @@ class _ToolsBody extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    subtitle,
+                    kind.subtitle,
                     style: TextStyle(color: c.textSecondary, fontSize: 11),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
