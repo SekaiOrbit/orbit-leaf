@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="apps/orbitleaf-flutter/assets/logo/orbitleaf-logo.png" width="128" height="128" alt="OrbitLeaf logo">
+</p>
+
 <h1 align="center">OrbitLeaf</h1>
 
 <p align="center">

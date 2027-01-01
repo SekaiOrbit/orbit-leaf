@@ -107,7 +107,15 @@ class _HomeBody extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.menu_book_outlined, size: 56, color: c.textTertiary),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: Image.asset(
+                  'assets/logo/orbitleaf-logo.png',
+                  width: 88,
+                  height: 88,
+                  fit: BoxFit.contain,
+                ),
+              ),
               const SizedBox(height: 16),
               Text(
                 'No open documents',
