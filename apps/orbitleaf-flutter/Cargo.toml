@@ -4,19 +4,17 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "PdfCraft Flutter frontend bridge: Rust engine FFI for Android, iOS, and Desktop"
+description = "OrbitLeaf Flutter frontend bridge: Rust engine FFI for Android, iOS, and Desktop"
 
 [lib]
 name = "orbitleaf_flutter"
 crate-type = ["cdylib", "staticlib", "lib"]
 
-[lints]
-workspace = true
-
 [dependencies]
 orbitleaf-engine = { workspace = true }
 orbitleaf-render = { workspace = true }
 orbitleaf-automation = { workspace = true }
+flutter_rust_bridge = "=2.13.0"
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }

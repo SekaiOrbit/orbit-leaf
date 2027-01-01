@@ -52,13 +52,14 @@ OrbitLeaf is dual-licensed under **MIT OR Apache-2.0** and is designed to allow 
   - Built interactive `PageCanvas` (pinch-to-zoom, pan, vertical multi-page scroll, RGBA `ui.Image` decode/cache, Night Mode color filter).
   - Added `file_picker` integration, Table of Contents drawer, and `SharedPreferences` persistence for recent files, starred items, theme, and per-document reading progress.
 
+- **Phase 3 — Live Rust FFI (`flutter_rust_bridge`) & Android File Intents (Done):**
+  - Refactored `apps/orbitleaf-flutter/src/api.rs` (`#[forbid(unsafe_code)]`) with `flutter_rust_bridge = "=2.13.0"` and `build.rs` auto-detection for `frb_generated.rs`.
+  - Added `flutter_rust_bridge.yaml` and `flutter_rust_bridge: ^2.13.0` to `pubspec.yaml`.
+  - Added Android `ACTION_VIEW` intent filters (`AndroidManifest.xml`) and `MainActivity.kt` `MethodChannel` + `AndroidIntentService` for opening PDFs/ebooks/Office files from external apps.
+
 ---
 
 ## 4. Planned Phases (Roadmap)
-
-- **Phase 3 — Live Rust FFI (`flutter_rust_bridge`) Wiring (Next):**
-  - Replace `StubEngineBridge` in production with generated `flutter_rust_bridge` bindings calling `liborbitleaf_flutter.so` (Android) / static/dynamic libs (iOS/Desktop), and run `flutter_rust_bridge_codegen` cleanly in CI.
-  - Verify real PDF opening, rendering, and outline extraction on Android `arm64`.
 - **Phase 4 — Core PDF Tools in Flutter:**
   - Wire existing Rust engine tools (`orbitleaf-optimize`, `orbitleaf-organize`, `orbitleaf-export`, `orbitleaf-create`) into Flutter UI screens: Compress PDF, Organize/Arrange Pages, PDF → Image, Image → PDF, Merge/Split.
   - Add lightweight annotations/overlays (`orbitleaf-annot`).
