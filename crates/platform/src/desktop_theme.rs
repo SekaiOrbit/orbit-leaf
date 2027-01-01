@@ -390,7 +390,7 @@ mod portal {
             let child = Command::new("dbus-daemon")
                 .args(["--session", "--nofork", "--print-address=1"])
                 // Abstract sockets disappear with the daemon, even if a test fails.
-                .arg(format!("--address=unix:abstract=pdfcraft-theme-test-{}", std::process::id()))
+                .arg(format!("--address=unix:abstract=orbitleaf-theme-test-{}", std::process::id()))
                 .stdout(Stdio::piped())
                 .stderr(Stdio::null())
                 .spawn()

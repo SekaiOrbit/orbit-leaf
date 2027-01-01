@@ -2,7 +2,7 @@ use super::*;
 
 /// A fresh, empty folder for one test.
 fn test_dir(test: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("pdfcraft-platform-staging-{}-{test}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("orbitleaf-platform-staging-{}-{test}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     dir
@@ -77,7 +77,7 @@ fn running_out_of_suffixes_refuses_and_creates_nothing() {
 #[test]
 fn only_the_first_sixteen_names_are_tried() {
     let dir = test_dir("cap");
-    let name = |s: u64| dir.join(format!(".out.pdf.{s:016x}.pdfcraft-tmp"));
+    let name = |s: u64| dir.join(format!(".out.pdf.{s:016x}.orbitleaf-tmp"));
     for s in 1..=STAGING_ATTEMPTS as u64 {
         std::fs::write(name(s), "PLANTED").unwrap();
     }

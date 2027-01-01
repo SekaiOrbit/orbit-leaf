@@ -1,4 +1,4 @@
-//! pdfcraft-cos — the PDF object layer (L1, standalone with `pdfcraft-filters`).
+//! orbitleaf-cos — the PDF object layer (L1, standalone with `orbitleaf-filters`).
 //!
 //! Parses the COS object graph lazily and tolerantly, keeps edits in a copy-on-write overlay
 //! (cheap snapshots for undo), and writes documents back either incrementally (original bytes
@@ -27,7 +27,7 @@ pub use bytes::Bytes;
 pub use document::{Document, ReadState, Revision, SourceIdentity, XrefEntry};
 pub use object::{Dict, MAX_DECODED, MAX_JBIG2_GLOBALS, Name, ObjRef, Object, PdfString, Stream};
 pub use parser::{Lexer, is_whitespace, parse_indirect};
-pub use pdfcraft_crypt::{
+pub use orbitleaf_crypt::{
     Algorithm, Auth, Method as CryptMethod, NewEncryption, Permissions, SecurityHandler, effective_password, pdfdoc_byte, pdfdoc_char,
 };
 pub use writer::{SaveOptions, pdf_date, serialize, write_full, write_incremental};

@@ -157,7 +157,7 @@ struct TempProfile(PathBuf);
 
 impl TempProfile {
     fn new() -> Self {
-        Self(env::temp_dir().join(format!("pdfcraft-chrome-profile-{}", std::process::id())))
+        Self(env::temp_dir().join(format!("orbitleaf-chrome-profile-{}", std::process::id())))
     }
 }
 
@@ -211,7 +211,7 @@ mod tests {
 
     impl TestDir {
         fn new(tag: &str) -> Self {
-            let dir = env::temp_dir().join(format!("pdfcraft-chrome-{tag}-{}", std::process::id()));
+            let dir = env::temp_dir().join(format!("orbitleaf-chrome-{tag}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&dir);
             fs::create_dir_all(&dir).unwrap();
             Self(dir)

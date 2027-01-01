@@ -1142,8 +1142,8 @@ fn a_reference_to_a_reference_is_what_it_names() {
 
     let chain = "6 0 obj 1 endobj 7 0 obj 6 0 R endobj 8 0 obj 7 0 R endobj";
     assert_eq!(draw(file("[8 0 R 0]", chain)), grey, "stored on their own");
-    let doc = pdfcraft_cos::Document::open(Arc::new(file("[8 0 R 0]", chain))).unwrap();
-    let packed = pdfcraft_cos::write_full(&doc, &pdfcraft_cos::SaveOptions::default()).unwrap();
+    let doc = orbitleaf_cos::Document::open(Arc::new(file("[8 0 R 0]", chain))).unwrap();
+    let packed = orbitleaf_cos::write_full(&doc, &orbitleaf_cos::SaveOptions::default()).unwrap();
     assert!(packed.windows(7).any(|w| w == b"/ObjStm"), "the save packs them");
     assert_eq!(draw(packed), grey, "stored in an object stream");
     assert_eq!(draw(file("9 0 R", "9 0 obj 10 0 R endobj 10 0 obj [1 0] endobj")), grey, "not only numbers");
@@ -2517,7 +2517,7 @@ trailer << /Root 1 0 R >>
 
 /// A Highlight annotation without an appearance stream (common in older and generated files)
 /// was not drawn at all. Vendored hayro-interpret patch: its /QuadPoints are filled with /C at
-/// /CA, blended with Multiply, as PdfCraft draws its own highlights (pdfcraft-annot); MuPDF,
+/// /CA, blended with Multiply, as PdfCraft draws its own highlights (orbitleaf-annot); MuPDF,
 /// Poppler and PDFium draw these fixtures the same way. An /AP still wins, malformed
 /// /QuadPoints or no /C draw nothing, and Hidden, NoView and "Hide all comments" still apply.
 #[test]
@@ -4447,7 +4447,7 @@ fn jbig2_white_region(width: u32, height: u32) -> Vec<u8> {
     let mut region = jbig2_region_info(width, height);
     region.push(0x08); // arithmetic coding, template 0, typical prediction
     region.extend_from_slice(&[3, 0xff, 0xfd, 0xff, 2, 0xfe, 0xfe, 0xfe]); // AT pixels
-    // Every row typical, the first white: pdfcraft-filters' coding of a white 16,384 square.
+    // Every row typical, the first white: orbitleaf-filters' coding of a white 16,384 square.
     region.extend_from_slice(&[0xb6, 0xc2, 0x1f, 0xff, 0x7f, 0xff, 0xac]);
     region
 }
@@ -8378,7 +8378,7 @@ trailer << /Root 1 0 R >>
         let p = r.render(RenderRequest { page: 0, kind: RequestKind::Pixels, tile: None, scale: 1.0, tag: 0, ..Default::default() });
         assert!(p.error.is_none(), "{base_font}: {:?}", p.error);
         let inked = p.rgba.as_chunks::<4>().0.iter().filter(|c| c[0] < 128).count();
-        if pdfcraft_fonts::document_japanese_font().is_none() {
+        if orbitleaf_fonts::document_japanese_font().is_none() {
             eprintln!("built without craft-fonts (CRAFT_FONTS_DIR unset): no Japanese face to check");
             continue;
         }
@@ -8411,7 +8411,7 @@ trailer << /Root 1 0 R >>
 
 #[test]
 fn japanese_substitute_missing_spaces_draw_no_ink() {
-    if pdfcraft_fonts::document_japanese_font().is_none() {
+    if orbitleaf_fonts::document_japanese_font().is_none() {
         eprintln!("built without craft-fonts (CRAFT_FONTS_DIR unset): no Japanese face to check");
         return;
     }
@@ -8421,7 +8421,7 @@ fn japanese_substitute_missing_spaces_draw_no_ink() {
 
 #[test]
 fn japanese_substitute_spaces_keep_pdf_widths_and_unicode() {
-    if pdfcraft_fonts::document_japanese_font().is_none() {
+    if orbitleaf_fonts::document_japanese_font().is_none() {
         eprintln!("built without craft-fonts (CRAFT_FONTS_DIR unset): no Japanese face to check");
         return;
     }
@@ -8526,7 +8526,7 @@ fn mincho_substitute_covers_half_width_katakana() {
 /// the substitutes have, still draws.
 #[test]
 fn cids_a_substitute_lacks_are_not_drawn_as_other_glyphs() {
-    if pdfcraft_fonts::document_japanese_font().is_none() {
+    if orbitleaf_fonts::document_japanese_font().is_none() {
         eprintln!("built without craft-fonts (CRAFT_FONTS_DIR unset): no Japanese face to check");
         return;
     }
@@ -8590,7 +8590,7 @@ fn japanese_font_names_pick_mincho_or_gothic() {
 /// draws the substitute's glyph for that form now, and its 噂 for a form it doesn't have.
 #[test]
 fn variation_sequences_draw_their_kanji_in_a_substitute() {
-    if pdfcraft_fonts::document_japanese_font().is_none() {
+    if orbitleaf_fonts::document_japanese_font().is_none() {
         eprintln!("built without craft-fonts (CRAFT_FONTS_DIR unset): no Japanese face to check");
         return;
     }
@@ -9396,7 +9396,7 @@ fn a_long_chain_of_crypt_filters_takes_no_time() {
 #[test]
 fn a_filters_parameters_are_read_in_either_form() {
     use super::*;
-    use pdfcraft_cos::{Algorithm, Dict, Document, NewEncryption, Object, SaveOptions, Stream, write_full, write_incremental};
+    use orbitleaf_cos::{Algorithm, Dict, Document, NewEncryption, Object, SaveOptions, Stream, write_full, write_incremental};
     let content = b"1 0 0 rg 0 0 200 200 re f";
     let centre = |bytes: Vec<u8>| -> [u8; 4] {
         let page = PageRenderer::new(Arc::new(bytes), RenderConfig::default()).render(RenderRequest {
@@ -9479,7 +9479,7 @@ fn a_filters_parameters_are_read_in_either_form() {
 #[test]
 fn a_stream_with_a_crypt_filter_of_its_own_is_drawn() {
     use super::*;
-    use pdfcraft_cos::{Algorithm, Dict, Document, NewEncryption, Object, SaveOptions, Stream, write_full, write_incremental};
+    use orbitleaf_cos::{Algorithm, Dict, Document, NewEncryption, Object, SaveOptions, Stream, write_full, write_incremental};
     let content = "1 0 0 rg 0 0 200 200 re f";
     let page = format!(
         "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n\

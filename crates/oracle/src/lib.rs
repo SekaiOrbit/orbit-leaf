@@ -14,7 +14,7 @@
 //!
 //! ```no_run
 //! # fn main() {
-//! let qpdf = pdfcraft_oracle::or_skip!(pdfcraft_oracle::qpdf());
+//! let qpdf = orbitleaf_oracle::or_skip!(orbitleaf_oracle::qpdf());
 //! let out = qpdf.command().arg("--check").arg("f.pdf").output();
 //! # let _ = out;
 //! # }
@@ -204,12 +204,12 @@ mod tests {
     /// reason names the program.
     #[test]
     fn a_program_that_does_not_exist_is_absent_with_a_reason() {
-        let Err(absent) = find("pdfcraft-no-such-oracle-binary", "--version") else {
+        let Err(absent) = find("orbitleaf-no-such-oracle-binary", "--version") else {
             panic!("a nonexistent program must not be reported as present");
         };
-        assert_eq!(absent.program(), "pdfcraft-no-such-oracle-binary");
+        assert_eq!(absent.program(), "orbitleaf-no-such-oracle-binary");
         let text = absent.to_string();
-        assert!(text.contains("pdfcraft-no-such-oracle-binary"), "{text}");
+        assert!(text.contains("orbitleaf-no-such-oracle-binary"), "{text}");
         assert!(text.contains("not on PATH"), "{text}");
     }
 

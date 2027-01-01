@@ -1,5 +1,5 @@
 [package]
-name = "pdfcraft-engine"
+name = "orbitleaf-engine"
 description = "PdfCraft engine façade: session, documents, command/tool catalogue"
 version.workspace = true
 edition.workspace = true
@@ -10,35 +10,35 @@ workspace = true
 
 [dependencies]
 craft-docpath = { workspace = true }
-pdfcraft-measure = { workspace = true }
+orbitleaf-measure = { workspace = true }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "tiff"] }
-pdfcraft-render = { workspace = true }
-pdfcraft-cos = { workspace = true }
-pdfcraft-organize = { workspace = true }
-pdfcraft-annot = { workspace = true }
-pdfcraft-forms = { workspace = true }
-pdfcraft-xfa = { workspace = true }
-pdfcraft-edit = { workspace = true }
-pdfcraft-content = { workspace = true }
-pdfcraft-audit = { workspace = true }
-pdfcraft-redact = { workspace = true }
-pdfcraft-print = { workspace = true }
-pdfcraft-xfdf = { workspace = true }
-pdfcraft-sign = { workspace = true }
-pdfcraft-optimize = { workspace = true }
-pdfcraft-a11y = { workspace = true }
-pdfcraft-ocr = { workspace = true }
-pdfcraft-js = { workspace = true }
-pdfcraft-compare = { workspace = true }
-pdfcraft-preflight = { workspace = true }
-pdfcraft-export = { workspace = true }
-pdfcraft-fonts = { workspace = true }
-pdfcraft-create = { workspace = true }
-pdfcraft-model = { workspace = true }
-pdfcraft-geom = { workspace = true }
+orbitleaf-render = { workspace = true }
+orbitleaf-cos = { workspace = true }
+orbitleaf-organize = { workspace = true }
+orbitleaf-annot = { workspace = true }
+orbitleaf-forms = { workspace = true }
+orbitleaf-xfa = { workspace = true }
+orbitleaf-edit = { workspace = true }
+orbitleaf-content = { workspace = true }
+orbitleaf-audit = { workspace = true }
+orbitleaf-redact = { workspace = true }
+orbitleaf-print = { workspace = true }
+orbitleaf-xfdf = { workspace = true }
+orbitleaf-sign = { workspace = true }
+orbitleaf-optimize = { workspace = true }
+orbitleaf-a11y = { workspace = true }
+orbitleaf-ocr = { workspace = true }
+orbitleaf-js = { workspace = true }
+orbitleaf-compare = { workspace = true }
+orbitleaf-preflight = { workspace = true }
+orbitleaf-export = { workspace = true }
+orbitleaf-fonts = { workspace = true }
+orbitleaf-create = { workspace = true }
+orbitleaf-model = { workspace = true }
+orbitleaf-geom = { workspace = true }
 thiserror = { workspace = true }
 png = "0.18"
-# Already in the graph (through image and pdfcraft-create): image's TiffEncoder can't set the
+# Already in the graph (through image and orbitleaf-create): image's TiffEncoder can't set the
 # resolution or the compression of an exported page.
 tiff = "0.11"
 # Already in the graph (url and idna through webbrowser, icu_properties through boa): they show
@@ -58,6 +58,6 @@ getrandom = "0.4"
 getrandom = { version = "0.4", features = ["wasm_js"] }
 
 [dev-dependencies]
-pdfcraft-testkit = { workspace = true }
+orbitleaf-testkit = { workspace = true }
 # JBIG2 fixtures (`encode_jbig2_generic`).
-pdfcraft-filters = { workspace = true }
+orbitleaf-filters = { workspace = true }

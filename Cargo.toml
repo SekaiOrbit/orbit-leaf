@@ -2,7 +2,7 @@
 resolver = "3"
 members = ["crates/*", "apps/*", "xtask"]
 exclude = ["vendor"]
-default-members = ["crates/*", "apps/pdfcraft-cli", "apps/pdfcraft-flutter", "xtask"]
+default-members = ["crates/*", "apps/orbitleaf-cli", "apps/orbitleaf-flutter", "xtask"]
 
 [workspace.package]
 version = "0.18.1"
@@ -12,45 +12,45 @@ rust-version = "1.95"
 repository = "https://github.com/SekaiOrbit/orbit-leaf"
 
 [workspace.dependencies]
-# Shared system spooler; document composition remains in pdfcraft-print.
+# Shared system spooler; document composition remains in orbitleaf-print.
 craft-print = { git = "https://github.com/storytold/craft-libs", version = "0.1.0", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff" }
 # Whether a path stored in a document may be opened (GoToR link targets).
 craft-docpath = { version = "0.1.0", git = "https://github.com/storytold/craft-libs", rev = "787a7a0f972fd1d7a7618fdbeca3a5267a0407ff" }
 # internal
-pdfcraft-geom = { path = "crates/geom", version = "0.18.1" }
-pdfcraft-filters = { path = "crates/filters", version = "0.18.1" }
-pdfcraft-cos = { path = "crates/cos", version = "0.18.1" }
-pdfcraft-crypt = { path = "crates/crypt", version = "0.18.1" }
-pdfcraft-organize = { path = "crates/organize", version = "0.18.1" }
-pdfcraft-measure = { path = "crates/measure", version = "0.18.1" }
-pdfcraft-annot = { path = "crates/annot", version = "0.18.1" }
-pdfcraft-audit = { path = "crates/audit", version = "0.18.1" }
-pdfcraft-fonts = { path = "crates/fonts", version = "0.18.1" }
-pdfcraft-model = { path = "crates/model", version = "0.18.1" }
-pdfcraft-content = { path = "crates/content", version = "0.18.1" }
-pdfcraft-redact = { path = "crates/redact", version = "0.18.1" }
-pdfcraft-print = { path = "crates/print", version = "0.18.1" }
-pdfcraft-xfdf = { path = "crates/xfdf", version = "0.18.1" }
-pdfcraft-sign = { path = "crates/sign", version = "0.18.1" }
-pdfcraft-optimize = { path = "crates/optimize", version = "0.18.1" }
-pdfcraft-a11y = { path = "crates/a11y", version = "0.18.1" }
-pdfcraft-oracle = { path = "crates/oracle", version = "0.18.1" }
-pdfcraft-testkit = { path = "crates/testkit", version = "0.18.1" }
-pdfcraft-ocr = { path = "crates/ocr", version = "0.18.1" }
-pdfcraft-js = { path = "crates/js", version = "0.18.1" }
-pdfcraft-compare = { path = "crates/compare", version = "0.18.1" }
-pdfcraft-preflight = { path = "crates/preflight", version = "0.18.1" }
-pdfcraft-export = { path = "crates/export", version = "0.18.1" }
-pdfcraft-edit = { path = "crates/edit", version = "0.18.1" }
-pdfcraft-create = { path = "crates/create", version = "0.18.1" }
-pdfcraft-forms = { path = "crates/forms", version = "0.18.1" }
-pdfcraft-xfa = { path = "crates/xfa", version = "0.18.1" }
-pdfcraft-render = { path = "crates/render", version = "0.18.1" }
-pdfcraft-engine = { path = "crates/engine", version = "0.18.1" }
-pdfcraft-platform = { path = "crates/platform", version = "0.18.1" }
-pdfcraft-automation = { path = "crates/automation", version = "0.18.1", default-features = false }
-pdfcraft-prc = { path = "crates/prc", version = "0.18.1" }
-pdfcraft-prc-render = { path = "crates/prc-render", version = "0.18.1" }
+orbitleaf-geom = { path = "crates/geom", version = "0.18.1" }
+orbitleaf-filters = { path = "crates/filters", version = "0.18.1" }
+orbitleaf-cos = { path = "crates/cos", version = "0.18.1" }
+orbitleaf-crypt = { path = "crates/crypt", version = "0.18.1" }
+orbitleaf-organize = { path = "crates/organize", version = "0.18.1" }
+orbitleaf-measure = { path = "crates/measure", version = "0.18.1" }
+orbitleaf-annot = { path = "crates/annot", version = "0.18.1" }
+orbitleaf-audit = { path = "crates/audit", version = "0.18.1" }
+orbitleaf-fonts = { path = "crates/fonts", version = "0.18.1" }
+orbitleaf-model = { path = "crates/model", version = "0.18.1" }
+orbitleaf-content = { path = "crates/content", version = "0.18.1" }
+orbitleaf-redact = { path = "crates/redact", version = "0.18.1" }
+orbitleaf-print = { path = "crates/print", version = "0.18.1" }
+orbitleaf-xfdf = { path = "crates/xfdf", version = "0.18.1" }
+orbitleaf-sign = { path = "crates/sign", version = "0.18.1" }
+orbitleaf-optimize = { path = "crates/optimize", version = "0.18.1" }
+orbitleaf-a11y = { path = "crates/a11y", version = "0.18.1" }
+orbitleaf-oracle = { path = "crates/oracle", version = "0.18.1" }
+orbitleaf-testkit = { path = "crates/testkit", version = "0.18.1" }
+orbitleaf-ocr = { path = "crates/ocr", version = "0.18.1" }
+orbitleaf-js = { path = "crates/js", version = "0.18.1" }
+orbitleaf-compare = { path = "crates/compare", version = "0.18.1" }
+orbitleaf-preflight = { path = "crates/preflight", version = "0.18.1" }
+orbitleaf-export = { path = "crates/export", version = "0.18.1" }
+orbitleaf-edit = { path = "crates/edit", version = "0.18.1" }
+orbitleaf-create = { path = "crates/create", version = "0.18.1" }
+orbitleaf-forms = { path = "crates/forms", version = "0.18.1" }
+orbitleaf-xfa = { path = "crates/xfa", version = "0.18.1" }
+orbitleaf-render = { path = "crates/render", version = "0.18.1" }
+orbitleaf-engine = { path = "crates/engine", version = "0.18.1" }
+orbitleaf-platform = { path = "crates/platform", version = "0.18.1" }
+orbitleaf-automation = { path = "crates/automation", version = "0.18.1", default-features = false }
+orbitleaf-prc = { path = "crates/prc", version = "0.18.1" }
+orbitleaf-prc-render = { path = "crates/prc-render", version = "0.18.1" }
 
 # pdf
 hayro = "0.7.1"
@@ -58,7 +58,7 @@ hayro-syntax = "0.7.2"
 lopdf = "0.45"
 flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
 weezl = "0.2"
-# CCITT Group 4 encoding (pdfcraft-filters); already in the tree through tiff.
+# CCITT Group 4 encoding (orbitleaf-filters); already in the tree through tiff.
 fax = "0.2.7"
 # Independent CCITT and JBIG2 codecs, already in the tree through hayro.
 hayro-ccitt = "0.3"

@@ -1,7 +1,7 @@
 //! A Model Context Protocol server over the automation tools.
 //!
 //! **Opt-in only.** Nothing in PdfCraft starts this server on its own: it runs when a user
-//! launches `pdfcraft-cli mcp` (usually by adding that command to their agent's MCP
+//! launches `orbitleaf-cli mcp` (usually by adding that command to their agent's MCP
 //! configuration), and stops when its input closes. It opens no network port; the transport is
 //! newline-delimited JSON-RPC 2.0 over stdin/stdout.
 //!
@@ -153,7 +153,7 @@ impl McpServer {
                 Ok(json!({
                     "protocolVersion": version,
                     "capabilities": { "tools": { "listChanged": false }, "resources": { "listChanged": false, "subscribe": false } },
-                    "serverInfo": { "name": "pdfcraft", "title": "PdfCraft", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": pdfcraft_engine::links::APP_PAGE },
+                    "serverInfo": { "name": "pdfcraft", "title": "PdfCraft", "version": env!("CARGO_PKG_VERSION"), "websiteUrl": orbitleaf_engine::links::APP_PAGE },
                     "instructions": if self.compact { format!("{INSTRUCTIONS}{COMPACT_INSTRUCTIONS}") } else { INSTRUCTIONS.to_string() },
                 }))
             }
@@ -394,7 +394,7 @@ fn drain_line(reader: &mut impl BufRead) -> std::io::Result<()> {
 
 /// Last-resort boundary shared by every tools/call route, including compact dispatch.
 fn guarded_tool(f: impl FnOnce() -> Result<Value, (i64, String)>) -> Result<Value, (i64, String)> {
-    pdfcraft_engine::guard(f).unwrap_or_else(|message| Ok(tool_error(&format!("internal error: {message}"))))
+    orbitleaf_engine::guard(f).unwrap_or_else(|message| Ok(tool_error(&format!("internal error: {message}"))))
 }
 
 /// Last-resort boundary for every JSON-RPC method: tool calls report panics in the tool result
@@ -403,7 +403,7 @@ fn guarded_dispatch(method: &str, f: impl FnOnce() -> Result<Value, (i64, String
     if method == "tools/call" {
         return guarded_tool(f);
     }
-    pdfcraft_engine::guard(f).unwrap_or_else(|message| Err((INTERNAL_ERROR, format!("internal error: {message}"))))
+    orbitleaf_engine::guard(f).unwrap_or_else(|message| Err((INTERNAL_ERROR, format!("internal error: {message}"))))
 }
 
 fn tool_content(name: &str, content: Vec<Content>) -> Value {

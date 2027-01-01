@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use pdfcraft_engine::{Edit, ImageEdit, Session};
-use pdfcraft_render::{PageRenderer, RenderRequest, RequestKind};
+use orbitleaf_engine::{Edit, ImageEdit, Session};
+use orbitleaf_render::{PageRenderer, RenderRequest, RequestKind};
 
-fn pixels(bytes: Arc<Vec<u8>>, page: usize) -> pdfcraft_render::RenderedPage {
+fn pixels(bytes: Arc<Vec<u8>>, page: usize) -> orbitleaf_render::RenderedPage {
     let mut renderer = PageRenderer::new(bytes, Default::default());
     let rendered = renderer.render(RenderRequest { page, kind: RequestKind::Pixels, scale: 1.5, ..Default::default() });
     assert!(rendered.error.is_none(), "{:?}", rendered.error);
@@ -86,7 +86,7 @@ fn private_cropped_images_resize_save_reopen_and_undo() {
                     }
                 }
                 let saved = session.save_bytes(id).unwrap();
-                let scratch = std::env::temp_dir().join(format!("pdfcraft-private-resize-{}.pdf", std::process::id()));
+                let scratch = std::env::temp_dir().join(format!("orbitleaf-private-resize-{}.pdf", std::process::id()));
                 std::fs::write(&scratch, saved.as_slice()).unwrap();
                 let disk = Arc::new(std::fs::read(&scratch).unwrap());
                 let mut reopened = Session::new();

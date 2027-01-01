@@ -1,6 +1,6 @@
 //! Private acceptance input stays outside the repository; no private pixels/fonts are emitted.
-use pdfcraft_engine::{BlockStyle, Edit, Session};
-use pdfcraft_render::{PageRenderer, RenderRequest};
+use orbitleaf_engine::{BlockStyle, Edit, Session};
+use orbitleaf_render::{PageRenderer, RenderRequest};
 use std::sync::Arc;
 
 fn pixels(bytes: Arc<Vec<u8>>, page: usize) -> Vec<u8> {
@@ -55,7 +55,7 @@ fn private_new_chinese_glyphs_keep_face_position_save_reopen_and_undo() {
         let live = pixels(edited.display.clone(), page);
         assert_ne!(live, original_pixels);
         let saved = session.save_bytes(id).unwrap();
-        let scratch = std::env::temp_dir().join(format!("pdfcraft-private-glyphs-{}.pdf", std::process::id()));
+        let scratch = std::env::temp_dir().join(format!("orbitleaf-private-glyphs-{}.pdf", std::process::id()));
         std::fs::write(&scratch, saved.as_slice()).unwrap();
         let reopened = session.open("reopened.pdf", None, Arc::new(std::fs::read(&scratch).unwrap()), None).unwrap();
         let reopen = session.get(reopened).unwrap();

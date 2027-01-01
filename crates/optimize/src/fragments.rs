@@ -17,8 +17,8 @@
 //! stream can't be read back exactly is left alone. The fragments are then unused, and Clean Up
 //! drops them.
 
-use pdfcraft_content::{Matrix, Op, parse, serialize_ops};
-use pdfcraft_cos::{DecodeBudget, Dict, Document, ImageBudget, ObjRef, Object, Stream};
+use orbitleaf_content::{Matrix, Op, parse, serialize_ops};
+use orbitleaf_cos::{DecodeBudget, Dict, Document, ImageBudget, ObjRef, Object, Stream};
 
 use crate::images::{components, content_bytes, decodable, page_resources, pixels, resample};
 use crate::{OptimizeError, Report, Stage};
@@ -346,7 +346,7 @@ pub(crate) fn run(
 
 #[cfg(test)]
 mod tests {
-    use pdfcraft_cos::{Dict, Document, Object, Stream};
+    use orbitleaf_cos::{Dict, Document, Object, Stream};
 
     use super::*;
 

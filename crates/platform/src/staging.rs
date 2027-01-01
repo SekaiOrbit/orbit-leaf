@@ -10,9 +10,9 @@ pub const STAGING_ATTEMPTS: usize = 16;
 /// Where the suffix goes in a staging name. Each caller keeps the form it has always used.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StagingName {
-    /// `.{name}.{suffix}.pdfcraft-tmp`, used by the automation tools.
+    /// `.{name}.{suffix}.orbitleaf-tmp`, used by the automation tools.
     SuffixThenTag,
-    /// `.{name}.pdfcraft-{suffix}.tmp`, used by the desktop app's save.
+    /// `.{name}.orbitleaf-{suffix}.tmp`, used by the desktop app's save.
     TagThenSuffix,
 }
 

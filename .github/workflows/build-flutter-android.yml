@@ -44,11 +44,11 @@ jobs:
           cargo install cargo-ndk --version 4.1.2 --locked
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" >/dev/null
 
-      - name: Run Rust unit tests for pdfcraft-flutter
-        run: cargo test -p pdfcraft-flutter
+      - name: Run Rust unit tests for orbitleaf-flutter
+        run: cargo test -p orbitleaf-flutter
 
       - name: Ensure Flutter Android platform files exist
-        working-directory: apps/pdfcraft-flutter
+        working-directory: apps/orbitleaf-flutter
         run: |
           if [ ! -d android ]; then
             flutter create --platforms=android --project-name orbitleaf --org com.sekaiorbit .
@@ -57,21 +57,21 @@ jobs:
           flutter pub get
 
       - name: Build Rust native library (arm64-v8a)
-        working-directory: apps/pdfcraft-flutter
+        working-directory: apps/orbitleaf-flutter
         run: |
-          cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs build --release -p pdfcraft-flutter
+          cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs build --release -p orbitleaf-flutter
 
       - name: Run Flutter tests
-        working-directory: apps/pdfcraft-flutter
+        working-directory: apps/orbitleaf-flutter
         run: flutter test
 
       - name: Build OrbitLeaf Android APK (arm64)
-        working-directory: apps/pdfcraft-flutter
+        working-directory: apps/orbitleaf-flutter
         run: flutter build apk --release --target-platform android-arm64
 
       - name: Upload Android APK (arm64)
         uses: actions/upload-artifact@v4
         with:
           name: orbitleaf-android-arm64
-          path: apps/pdfcraft-flutter/build/app/outputs/flutter-apk/app-release.apk
+          path: apps/orbitleaf-flutter/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error

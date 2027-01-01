@@ -1,5 +1,5 @@
 [package]
-name = "pdfcraft-platform"
+name = "orbitleaf-platform"
 description = "Operating-system services shared by the PdfCraft desktop app and automation tools"
 version.workspace = true
 edition.workspace = true

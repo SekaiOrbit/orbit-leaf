@@ -10,9 +10,9 @@
 //! Helvetica font with WinAnsi encoding; line breaking uses [`text_width`], an approximation of
 //! Helvetica's proportions by character class (no font program or metrics file is bundled).
 
-use pdfcraft_cos::{Dict, Object, PdfString, Stream};
-use pdfcraft_fonts::{first_undrawable, literal, win_ansi};
-pub use pdfcraft_fonts::{helvetica_width as text_width, wrap};
+use orbitleaf_cos::{Dict, Object, PdfString, Stream};
+use orbitleaf_fonts::{first_undrawable, literal, win_ansi};
+pub use orbitleaf_fonts::{helvetica_width as text_width, wrap};
 
 use crate::{NOTE_SIZE, Rgb, n};
 
@@ -420,7 +420,7 @@ impl AppearanceDrawing {
 
 /// Draw the normal appearance of an annotation, or `None` if this subtype/variant isn't supported.
 /// Text the standard fonts can't draw comes out as `?`: [`undrawable_text`] says which, and
-/// [`crate::set_appearance`] marks the annotation with it (`pdfcraft_fonts::UNDRAWN_MARK`).
+/// [`crate::set_appearance`] marks the annotation with it (`orbitleaf_fonts::UNDRAWN_MARK`).
 pub fn build(d: &Dict) -> Option<Stream> {
     let context = appearance_context(d)?;
     let drawing = AppearanceDrawing::new(&context);
@@ -812,7 +812,7 @@ fn draw_stamp(context: &AppearanceContext<'_>, mut drawing: AppearanceDrawing) -
         let turn = picture_turn(d);
         if image && turn != 0 {
             // The page's view matrix without its offset: display axes in user space.
-            let m = pdfcraft_model::view_matrix_for(turn, [0.0; 4]);
+            let m = orbitleaf_model::view_matrix_for(turn, [0.0; 4]);
             let matrix = [m[0], m[1], m[2], m[3], 0.0, 0.0];
             stream.dict.set(b"Matrix".to_vec(), Object::Array(matrix.iter().map(|x| Object::Real(*x)).collect()));
         }
@@ -837,7 +837,7 @@ fn draw_stamp(context: &AppearanceContext<'_>, mut drawing: AppearanceDrawing) -
     };
     let turned = |mut stream: Stream| {
         if turn != 0 {
-            let m = pdfcraft_model::view_matrix_for(turn, rect);
+            let m = orbitleaf_model::view_matrix_for(turn, rect);
             stream.dict.set(b"Matrix".to_vec(), Object::Array(m.iter().copied().map(Object::Real).collect()));
         }
         stream
@@ -925,7 +925,7 @@ fn draw_free_text(context: &AppearanceContext<'_>, mut drawing: AppearanceDrawin
         if dw < 1.0 || dh < 1.0 {
             return None;
         }
-        ([0.0, 0.0, dw, dh], Some(pdfcraft_model::view_matrix_for(turn, rect)))
+        ([0.0, 0.0, dw, dh], Some(orbitleaf_model::view_matrix_for(turn, rect)))
     };
     let full = rect;
     let mut rect = rect;
