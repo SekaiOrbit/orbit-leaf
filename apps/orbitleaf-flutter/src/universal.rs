@@ -275,6 +275,7 @@ fn read_ods(path: &Path, title: String) -> Result<UniversalDocument, FlutterErro
             {
                 let text: String = cell
                     .descendants()
+                    .filter(|n| n.is_text())
                     .filter_map(|n| n.text())
                     .collect::<Vec<_>>()
                     .join(" ");
@@ -302,6 +303,7 @@ fn parse_shared_strings(xml: &str) -> Vec<String> {
         .filter(|n| n.is_element() && n.tag_name().name() == "si")
         .map(|si| {
             si.descendants()
+                .filter(|n| n.is_text())
                 .filter_map(|n| n.text())
                 .collect::<String>()
         })
@@ -356,7 +358,11 @@ fn extract_paragraphs(xml: &str, para_tag: &str) -> String {
         .descendants()
         .filter(|n| n.is_element() && n.tag_name().name() == para_tag)
     {
-        let text: String = node.descendants().filter_map(|n| n.text()).collect();
+        let text: String = node
+            .descendants()
+            .filter(|n| n.is_text())
+            .filter_map(|n| n.text())
+            .collect();
         let trimmed = text.trim();
         if !trimmed.is_empty() {
             paras.push(trimmed.to_string());
@@ -368,7 +374,7 @@ fn extract_paragraphs(xml: &str, para_tag: &str) -> String {
 fn strip_xml_text(xml: &str) -> String {
     if let Ok(doc) = XmlDoc::parse(xml) {
         let mut parts = Vec::new();
-        for node in doc.descendants() {
+        for node in doc.descendants().filter(|n| n.is_text()) {
             if let Some(t) = node.text() {
                 let parent = node.parent().map(|p| p.tag_name().name()).unwrap_or("");
                 if parent != "script" && parent != "style" {
