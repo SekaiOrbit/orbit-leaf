@@ -1,5 +1,5 @@
-name: pdfcraft_flutter
-description: PdfCraft Flutter frontend (Android, iOS, Desktop) backed by the Rust PDF engine.
+name: orbitleaf
+description: OrbitLeaf — all-format document reader and lightweight PDF/document tools (Android, iOS, Desktop).
 publish_to: none
 version: 0.1.0+1
 

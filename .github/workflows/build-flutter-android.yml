@@ -1,4 +1,4 @@
-name: Build Flutter Android APK (arm64)
+name: Build OrbitLeaf Android APK (arm64)
 
 on:
   push:
@@ -51,7 +51,7 @@ jobs:
         working-directory: apps/pdfcraft-flutter
         run: |
           if [ ! -d android ]; then
-            flutter create --platforms=android --project-name pdfcraft_flutter --org io.github.artcraftandroid.pdfcraft .
+            flutter create --platforms=android --project-name orbitleaf --org com.sekaiorbit .
             rm -f test/widget_test.dart
           fi
           flutter pub get
@@ -65,13 +65,13 @@ jobs:
         working-directory: apps/pdfcraft-flutter
         run: flutter test
 
-      - name: Build Flutter Android APK (arm64)
+      - name: Build OrbitLeaf Android APK (arm64)
         working-directory: apps/pdfcraft-flutter
         run: flutter build apk --release --target-platform android-arm64
 
       - name: Upload Android APK (arm64)
         uses: actions/upload-artifact@v4
         with:
-          name: pdftune-flutter-android-arm64
+          name: orbitleaf-android-arm64
           path: apps/pdfcraft-flutter/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error

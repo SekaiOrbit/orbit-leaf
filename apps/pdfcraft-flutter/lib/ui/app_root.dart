@@ -24,7 +24,7 @@ class AppRoot extends StatelessWidget {
         };
 
         return MaterialApp(
-          title: 'PdfCraft',
+          title: 'OrbitLeaf',
           debugShowCheckedModeBanner: false,
           theme: buildPdfcraftTheme(brightness),
           home: PopScope(

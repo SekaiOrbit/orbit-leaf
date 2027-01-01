@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:pdfcraft_flutter/models/document_models.dart';
-import 'package:pdfcraft_flutter/state/app_controller.dart';
-import 'package:pdfcraft_flutter/ui/app_root.dart';
+import 'package:orbitleaf/models/document_models.dart';
+import 'package:orbitleaf/state/app_controller.dart';
+import 'package:orbitleaf/ui/app_root.dart';
 
 void main() {
   testWidgets('Home tabs switch and open document into multi-tab viewer', (tester) async {

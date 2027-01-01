@@ -1,8 +1,6 @@
-# PdfCraft Flutter (`apps/pdfcraft-flutter`)
+# OrbitLeaf (`apps/pdfcraft-flutter`)
 
-Cross-platform Flutter UI (Android-first, iOS/Desktop-ready) backed by `pdftune`'s Rust engine (`pdfcraft-engine`, `pdfcraft-render`, `pdfcraft-automation`).
-
-> **Note:** `apps/pdfcraft-android` (Kotlin/Jetpack Compose) is kept untouched until the Flutter port reaches parity and passes all tests.
+Cross-platform Flutter UI (`com.sekaiorbit.orbitleaf`) for **OrbitLeaf** — all-format document reader and lightweight tools, backed by the Rust PDF engine (`pdfcraft-engine`, `pdfcraft-render`, `pdfcraft-automation`).
 
 ## Step 1 Status
 - `Cargo.toml` & `src/lib.rs`: Rust FFI crate (`FlutterSession`) mirroring `MobileSession` for `flutter_rust_bridge`.
