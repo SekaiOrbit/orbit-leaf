@@ -1,0 +1,110 @@
+name: Version Bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump type
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      custom_version:
+        description: Optional explicit version (e.g. 1.0.0, overrides bump)
+        required: false
+        default: ''
+        type: string
+      create_tag:
+        description: Create and push vX.Y.Z tag (triggers Release APK)
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    name: Bump OrbitLeaf Version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute and apply new version
+        id: ver
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          pubspec = Path("apps/orbitleaf-flutter/pubspec.yaml")
+          cargo = Path("Cargo.toml")
+
+          p_text = pubspec.read_text(encoding="utf-8")
+          m = re.search(r'^version:\s*(\d+)\.(\d+)\.(\d+)\+(\d+)\s*$', p_text, re.M)
+          assert m, "Could not parse version in pubspec.yaml"
+          maj, min_, pat, build = map(int, m.groups())
+
+          custom = os.environ["CUSTOM_VERSION"].strip()
+          bump = os.environ["BUMP_TYPE"].strip()
+
+          if custom:
+              cm = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)', custom)
+              assert cm, f"Invalid custom_version: {custom}"
+              new_ver = custom
+          else:
+              if bump == "major":
+                  maj += 1; min_ = 0; pat = 0
+              elif bump == "minor":
+                  min_ += 1; pat = 0
+              else:
+                  pat += 1
+              new_ver = f"{maj}.{min_}.{pat}"
+
+          new_build = build + 1
+          new_pub = f"{new_ver}+{new_build}"
+
+          p_text = re.sub(
+              r'^version:\s*\d+\.\d+\.\d+\+\d+\s*$',
+              f"version: {new_pub}",
+              p_text,
+              count=1,
+              flags=re.M,
+          )
+          pubspec.write_text(p_text, encoding="utf-8")
+
+          c_text = cargo.read_text(encoding="utf-8")
+          c_text = re.sub(
+              r'^version\s*=\s*"\d+\.\d+\.\d+"\s*$',
+              f'version = "{new_ver}"',
+              c_text,
+              count=1,
+              flags=re.M,
+          )
+          cargo.write_text(c_text, encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version={new_ver}\n")
+              out.write(f"pub_version={new_pub}\n")
+          print(f"Bumped to {new_pub}")
+          PY
+        env:
+          BUMP_TYPE: ${{ inputs.bump }}
+          CUSTOM_VERSION: ${{ inputs.custom_version }}
+
+      - name: Commit, tag, and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add apps/orbitleaf-flutter/pubspec.yaml Cargo.toml
+          git commit -m "chore(release): bump version to v${{ steps.ver.outputs.version }} [skip ci]"
+          git push origin main
+          if [ "${{ inputs.create_tag }}" = "true" ]; then
+            git tag "v${{ steps.ver.outputs.version }}"
+            git push origin "v${{ steps.ver.outputs.version }}"
+          fi

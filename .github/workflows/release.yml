@@ -1,0 +1,112 @@
+name: Release OrbitLeaf (arm64 APK)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  release-arm64:
+    name: Build & Publish Signed arm64 APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Rust and Android arm64 target
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-android-arm64
+
+      - name: Install cargo-ndk and Android NDK
+        run: |
+          cargo install cargo-ndk --version 4.1.2 --locked
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" >/dev/null
+
+      - name: Run Rust unit tests for orbitleaf-flutter
+        run: cargo test -p orbitleaf-flutter
+
+      - name: Install Flutter dependencies and run tests
+        working-directory: apps/orbitleaf-flutter
+        run: |
+          flutter pub get
+          flutter test
+
+      - name: Build Rust native library (arm64-v8a)
+        working-directory: apps/orbitleaf-flutter
+        run: |
+          cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs build --release -p orbitleaf-flutter
+
+      - name: Configure release signing
+        env:
+          ORBIT_KEYSTORE_BASE64: ${{ secrets.ORBIT_KEYSTORE_BASE64 }}
+          ORBIT_KEYSTORE_PASSWORD: ${{ secrets.ORBIT_KEYSTORE_PASSWORD }}
+          ORBIT_KEY_ALIAS: ${{ secrets.ORBIT_KEY_ALIAS }}
+          ORBIT_KEY_PASSWORD: ${{ secrets.ORBIT_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$ORBIT_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "${{ runner.temp }}/orbit.jks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "${{ runner.temp }}/orbit.jks" \
+            "$ORBIT_KEYSTORE_PASSWORD" \
+            "$ORBIT_KEY_ALIAS" \
+            "$ORBIT_KEY_PASSWORD" > apps/orbitleaf-flutter/android/key.properties
+
+      - name: Build OrbitLeaf Android APK (arm64)
+        working-directory: apps/orbitleaf-flutter
+        run: flutter build apk --release --target-platform android-arm64
+
+      - name: Clean up release signing files
+        if: always()
+        run: rm -f "${{ runner.temp }}/orbit.jks" apps/orbitleaf-flutter/android/key.properties
+
+      - name: Prepare release asset
+        id: asset
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != v* ]]; then
+            VER=$(grep '^version:' apps/orbitleaf-flutter/pubspec.yaml | sed 's/version:[[:space:]]*//' | cut -d+ -f1)
+            TAG="v${VER}"
+          fi
+          OUT="OrbitLeaf-${TAG}-android-arm64.apk"
+          cp apps/orbitleaf-flutter/build/app/outputs/flutter-apk/app-release.apk "$OUT"
+          echo "file=$OUT" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbitleaf-release-arm64
+          path: ${{ steps.asset.outputs.file }}
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.asset.outputs.tag }}
+          generate_release_notes: true
+          files: ${{ steps.asset.outputs.file }}
