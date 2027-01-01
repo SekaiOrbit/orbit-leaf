@@ -112,7 +112,7 @@ impl DesktopTheme {
         let shared = Arc::new(Shared::new(wake));
         let thread_shared = Arc::clone(&shared);
         let (stop, stopped) = async_channel::bounded::<()>(1);
-        let worker = std::thread::Builder::new().name("pdfcraft-desktop-theme".into()).spawn(move || {
+        let worker = std::thread::Builder::new().name("orbitleaf-desktop-theme".into()).spawn(move || {
             futures_lite::future::block_on(futures_lite::future::race(
                 async {
                     let _ = stopped.recv().await;

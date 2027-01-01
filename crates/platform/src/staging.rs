@@ -54,8 +54,8 @@ fn create_staging_as(
     }
     for suffix in suffixes.into_iter().take(STAGING_ATTEMPTS) {
         let tmp = dir.join(match form {
-            StagingName::SuffixThenTag => format!(".{stem}.{suffix:016x}.pdfcraft-tmp"),
-            StagingName::TagThenSuffix => format!(".{stem}.pdfcraft-{suffix:016x}.tmp"),
+            StagingName::SuffixThenTag => format!(".{stem}.{suffix:016x}.orbitleaf-tmp"),
+            StagingName::TagThenSuffix => format!(".{stem}.orbitleaf-{suffix:016x}.tmp"),
         });
         let mut options = std::fs::OpenOptions::new();
         options.write(true).create_new(true);
