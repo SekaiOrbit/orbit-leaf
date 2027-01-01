@@ -61,13 +61,13 @@ OrbitLeaf is dual-licensed under **MIT OR Apache-2.0** and is designed to allow 
   - Built interactive `PdfToolKind` sheets (`lib/ui/tools/pdf_tools_screen.dart`) wired to `EngineBridge.execute(...)` for Compress (`doc_compress`), Organize/Rotate (`page_rotate`), PDF → Image (`export_images`), Image → PDF (`doc_create_from_images`), Merge (`doc_merge`), and Split (`doc_split`).
   - Added lightweight `AnnotationToolbar` (`lib/ui/viewer/annotation_toolbar.dart`) in `ViewerScreen` for Notes (`comment_add`), quick Rotate, and Save (`doc_save`).
 
+- **Phase 5 — All-Format Document Readers (Done, Permissive Licenses Only):**
+  - Added pure-Rust `universal.rs` (`zip` + `quick-xml`, MIT) supporting `epub`, `docx`, `odt`, `xlsx`, `ods`, `pptx`, `odp`, `csv`, `md`, `txt`, and `html`.
+  - Added `UniversalReader` (`lib/ui/viewer/universal_reader.dart`) with reflowable typography + spreadsheet grid, integrated into the multi-tab `ViewerScreen` and reading-progress persistence.
+
 ---
 
 ## 4. Planned Phases (Roadmap)
-- **Phase 5 — All-Format Document Readers (Permissive Licenses Only):**
-  - **Ebooks & Text (`epub`, `md`, `txt`, `html`, `cbz`):** Offline WebView / permissive Rust+Dart parsers with reading progress.
-  - **Spreadsheets (`xlsx`, `ods`, `csv`):** Pure-Rust `calamine` (MIT) → Flutter table viewer.
-  - **Word & Slides (`docx`, `odt`, `pptx`, `odp`):** Permissive Rust ZIP+XML parser → clean HTML/WebView or PDF conversion.
 - **Phase 6 — Store & Monetization Readiness:**
   - Optional AdMob / In-App Purchase / Subscription integration, store screenshots, and Play Store release checklist.
 

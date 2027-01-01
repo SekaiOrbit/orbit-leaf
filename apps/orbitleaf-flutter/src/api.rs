@@ -151,6 +151,10 @@ pub fn engine_version() -> String {
     env!("CARGO_PKG_VERSION").into()
 }
 
+pub fn read_universal(path: String) -> Result<crate::universal::UniversalDocument, FlutterError> {
+    crate::universal::read_universal_file(&path)
+}
+
 pub fn open_document(path: String, password: Option<String>) -> Result<DocumentInfo, FlutterError> {
     let s = session();
     let mut args = json!({ "path": path });

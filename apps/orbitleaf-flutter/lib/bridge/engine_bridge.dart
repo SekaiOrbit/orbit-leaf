@@ -20,6 +20,7 @@ abstract class EngineBridge {
     double scale = 1.0,
     bool preview = false,
   });
+  Future<UniversalDocument> readUniversal(String path);
   Future<String> execute(String tool, String argsJson);
 }
 
@@ -111,6 +112,41 @@ class StubEngineBridge implements EngineBridge {
       }
     }
     return RenderedImage(width: w, height: h, rgba: rgba);
+  }
+
+  @override
+  Future<UniversalDocument> readUniversal(String path) async {
+    final name = path.split('/').last;
+    final fmt = DocumentFormat.fromPath(path);
+    if (fmt == DocumentFormat.spreadsheet) {
+      return UniversalDocument(
+        title: name,
+        format: fmt.badge,
+        sheets: const [
+          UniversalSheet(
+            name: 'Sheet 1',
+            rows: [
+              ['Item', 'Status', 'Value'],
+              ['OrbitLeaf', 'Ready', '100%'],
+            ],
+          ),
+        ],
+      );
+    }
+    return UniversalDocument(
+      title: name,
+      format: fmt.badge,
+      chapters: [
+        UniversalChapter(
+          title: '$name — Section 1',
+          text: 'Opened $name in OrbitLeaf universal reader.',
+        ),
+        UniversalChapter(
+          title: '$name — Section 2',
+          text: 'Supports EPUB, DOCX, ODT, PPTX, ODP, Markdown, and Text.',
+        ),
+      ],
+    );
   }
 
   @override

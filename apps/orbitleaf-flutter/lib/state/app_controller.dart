@@ -30,8 +30,11 @@ class AppController extends ChangeNotifier {
   String? _statusMessage;
   List<FileRow> _recentFiles = const [];
   List<OutlineEntry> _activeOutline = const [];
+  final Map<int, UniversalDocument> _universalDocs = {};
 
   EngineBridge get bridge => _bridge;
+  UniversalDocument? get activeUniversal =>
+      activeTab != null ? _universalDocs[activeTab!.document.id] : null;
   ThemeChoice get themeChoice => _themeChoice;
   HomeTab get homeTab => _homeTab;
   List<OpenTab> get tabs => List.unmodifiable(_tabs);
@@ -107,7 +110,28 @@ class AppController extends ChangeNotifier {
       return;
     }
     try {
-      final doc = await _bridge.openPath(path, password: password);
+      final format = DocumentFormat.fromPath(path);
+      late final DocumentInfo doc;
+      if (format == DocumentFormat.pdf) {
+        doc = await _bridge.openPath(path, password: password);
+      } else {
+        final uni = await _bridge.readUniversal(path);
+        final sectionCount = uni.sheets.isNotEmpty
+            ? uni.sheets.length
+            : (uni.chapters.isNotEmpty ? uni.chapters.length : 1);
+        final docId = DateTime.now().microsecondsSinceEpoch & 0x7FFFFFFF;
+        _universalDocs[docId] = uni;
+        doc = DocumentInfo(
+          id: docId,
+          name: uni.title,
+          path: path,
+          format: format,
+          pages: List.generate(
+            sectionCount,
+            (i) => PageInfo(width: 595, height: 842, label: '${i + 1}'),
+          ),
+        );
+      }
       final saved = await _store.loadProgress(path);
       final clampedPage = saved != null && doc.pageCount > 0
           ? saved.page.clamp(0, doc.pageCount - 1)
@@ -209,7 +233,11 @@ class AppController extends ChangeNotifier {
   Future<void> closeTab(int index) async {
     if (index < 0 || index >= _tabs.length) return;
     final removed = _tabs.removeAt(index);
-    await _bridge.close(removed.document.id);
+    if (removed.document.format == DocumentFormat.pdf) {
+      await _bridge.close(removed.document.id);
+    } else {
+      _universalDocs.remove(removed.document.id);
+    }
     if (_tabs.isEmpty) {
       _activeTabIndex = -1;
       _inViewer = false;

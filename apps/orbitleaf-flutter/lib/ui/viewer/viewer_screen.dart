@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../models/document_models.dart';
 import '../../state/app_controller.dart';
 import '../../theme/pdf_theme.dart';
 import 'annotation_toolbar.dart';
 import 'page_canvas.dart';
+import 'universal_reader.dart';
 
 /// Multi-tab document viewer with interactive page canvas, TOC drawer,
 /// night mode, and live reading-progress bar.
@@ -117,14 +119,28 @@ class _ViewerScreenState extends State<ViewerScreen> {
       ),
       body: Column(
         children: [
-          if (_showAnnotate) AnnotationToolbar(controller: controller),
+          if (_showAnnotate && doc.format == DocumentFormat.pdf)
+            AnnotationToolbar(controller: controller),
           Expanded(
-            child: PageCanvas(
-              bridge: controller.bridge,
-              tab: active,
-              nightMode: controller.nightMode,
-              onPageChanged: (page) => controller.updateProgress(page: page),
-            ),
+            child: doc.format == DocumentFormat.pdf
+                ? PageCanvas(
+                    bridge: controller.bridge,
+                    tab: active,
+                    nightMode: controller.nightMode,
+                    onPageChanged: (page) =>
+                        controller.updateProgress(page: page),
+                  )
+                : UniversalReader(
+                    document: controller.activeUniversal ??
+                        UniversalDocument(
+                          title: doc.name,
+                          format: doc.format.badge,
+                        ),
+                    currentPage: active.currentPage,
+                    nightMode: controller.nightMode,
+                    onSectionChanged: (page) =>
+                        controller.updateProgress(page: page),
+                  ),
           ),
         ],
       ),

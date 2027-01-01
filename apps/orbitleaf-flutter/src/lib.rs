@@ -4,6 +4,7 @@
 //! `flutter_rust_bridge_codegen generate` during native builds.
 
 pub mod api;
+pub mod universal;
 
 #[cfg(has_frb)]
 #[allow(unsafe_code)]

@@ -68,4 +68,20 @@ void main() {
     await restored.openPath('/tmp/b.pdf');
     expect(restored.activeTab?.currentPage, 2);
   });
+
+  testWidgets('Opens EPUB and XLSX documents in multi-tab UniversalReader', (tester) async {
+    final controller = AppController();
+    await tester.pumpWidget(AppRoot(controller: controller));
+
+    await tester.runAsync(() => controller.openPath('/books/novel.epub'));
+    await tester.pump();
+    expect(controller.activeTab?.document.format, DocumentFormat.epub);
+    expect(find.textContaining('novel.epub — Section 1'), findsOneWidget);
+
+    await tester.runAsync(() => controller.openPath('/sheets/budget.xlsx'));
+    await tester.pump();
+    expect(controller.tabs.length, 2);
+    expect(controller.activeTab?.document.format, DocumentFormat.spreadsheet);
+    expect(find.text('OrbitLeaf'), findsOneWidget);
+  });
 }

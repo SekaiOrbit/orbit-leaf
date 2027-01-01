@@ -23,6 +23,56 @@ enum DocumentFormat {
 
   const DocumentFormat(this.badge);
   final String badge;
+
+  static DocumentFormat fromPath(String path) {
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.epub') || lower.endsWith('.fb2')) return epub;
+    if (lower.endsWith('.docx') || lower.endsWith('.odt')) return word;
+    if (lower.endsWith('.xlsx') ||
+        lower.endsWith('.ods') ||
+        lower.endsWith('.csv')) {
+      return spreadsheet;
+    }
+    if (lower.endsWith('.pptx') || lower.endsWith('.odp')) return presentation;
+    if (lower.endsWith('.md') ||
+        lower.endsWith('.txt') ||
+        lower.endsWith('.html') ||
+        lower.endsWith('.htm')) {
+      return markdown;
+    }
+    if (lower.endsWith('.png') ||
+        lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.webp')) {
+      return image;
+    }
+    return pdf;
+  }
+}
+
+class UniversalChapter {
+  const UniversalChapter({required this.title, required this.text});
+  final String title;
+  final String text;
+}
+
+class UniversalSheet {
+  const UniversalSheet({required this.name, required this.rows});
+  final String name;
+  final List<List<String>> rows;
+}
+
+class UniversalDocument {
+  const UniversalDocument({
+    required this.title,
+    required this.format,
+    this.chapters = const [],
+    this.sheets = const [],
+  });
+  final String title;
+  final String format;
+  final List<UniversalChapter> chapters;
+  final List<UniversalSheet> sheets;
 }
 
 class PageInfo {
