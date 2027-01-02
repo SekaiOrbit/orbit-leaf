@@ -728,8 +728,14 @@ class _ProfileBody extends StatelessWidget {
             _MenuItemData(
               icon: Icons.memory_outlined,
               title: 'Models',
-              subtitle: 'Offline AI & OCR models',
-              onTap: () => _showComingSoon(context, 'Models'),
+              subtitle: 'Text to Voice • AI Assistant • Translate • OCR',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const _ModelsSettingsPage(),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -1483,6 +1489,99 @@ class _SyncSettingsPageState extends State<_SyncSettingsPage> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ModelsSettingsPage extends StatelessWidget {
+  const _ModelsSettingsPage();
+
+  void _notify(BuildContext context, String model) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$model model download coming soon.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pdfColors;
+    return Scaffold(
+      backgroundColor: c.home,
+      appBar: AppBar(
+        backgroundColor: c.home,
+        foregroundColor: c.text,
+        elevation: 0,
+        title: const Text(
+          'Models',
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 24),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(
+            'On-device models run locally for privacy. Downloadable model packs are coming soon.',
+            style: TextStyle(color: c.textSecondary, fontSize: 12.5),
+          ),
+          const SizedBox(height: 16),
+          _GroupedMenuCard(
+            items: [
+              _MenuItemData(
+                icon: Icons.record_voice_over_outlined,
+                title: 'Text to Voice',
+                subtitle: 'Offline voice narration for PDFs & EPUBs • Coming soon',
+                onTap: () => _notify(context, 'Text to Voice'),
+              ),
+              _MenuItemData(
+                icon: Icons.auto_awesome_outlined,
+                title: 'AI Assistant',
+                subtitle: 'On-device summarize, Q&A & study notes • Coming soon',
+                onTap: () => _notify(context, 'AI Assistant'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _GroupedMenuCard(
+            items: [
+              _MenuItemData(
+                icon: Icons.manage_search_outlined,
+                title: 'Select & Search',
+                subtitle: 'Instant lookup on selected text • Coming soon',
+                onTap: () => _notify(context, 'Select & Search'),
+              ),
+              _MenuItemData(
+                icon: Icons.translate_outlined,
+                title: 'Translate',
+                subtitle: 'Offline multi-language translation • Coming soon',
+                onTap: () => _notify(context, 'Translate'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _GroupedMenuCard(
+            items: [
+              _MenuItemData(
+                icon: Icons.document_scanner_outlined,
+                title: 'OCR (Text Recognition)',
+                subtitle: 'Extract text from scanned PDFs & images • Coming soon',
+                onTap: () => _notify(context, 'OCR'),
+              ),
+              _MenuItemData(
+                icon: Icons.hub_outlined,
+                title: 'Library Search Index',
+                subtitle: 'Local semantic search across documents • Coming soon',
+                onTap: () => _notify(context, 'Library Search Index'),
+              ),
+              _MenuItemData(
+                icon: Icons.menu_book_outlined,
+                title: 'Offline Dictionary',
+                subtitle: 'Word definitions while reading • Coming soon',
+                onTap: () => _notify(context, 'Offline Dictionary'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
