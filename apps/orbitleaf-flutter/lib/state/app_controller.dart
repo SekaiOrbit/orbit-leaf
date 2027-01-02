@@ -164,6 +164,24 @@ class AppController extends ChangeNotifier {
       license: 'Open Access',
       category: FeedCategory.pdf,
     ),
+    FeedSource(
+      id: 'builtin.arxiv_physics',
+      name: 'arXiv Physics',
+      author: 'Cornell University / Authors',
+      url: 'https://rss.arxiv.org/rss/physics',
+      siteUrl: 'https://arxiv.org/',
+      license: 'Open Access',
+      category: FeedCategory.pdf,
+    ),
+    FeedSource(
+      id: 'builtin.doaj',
+      name: 'DOAJ Open Access',
+      author: 'DOAJ',
+      url: 'https://doaj.org/feed',
+      siteUrl: 'https://doaj.org/',
+      license: 'Open Access (CC)',
+      category: FeedCategory.pdf,
+    ),
   ];
 
   EngineBridge get bridge => _bridge;

@@ -405,11 +405,15 @@ class _SourceListCategoryPage extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22),
         ),
         actions: [
-          if (category == FeedCategory.manga || category == FeedCategory.novel)
+          if (category == FeedCategory.manga ||
+              category == FeedCategory.novel ||
+              category == FeedCategory.pdf)
             IconButton(
-              tooltip: category == FeedCategory.novel
-                  ? 'Open local EPUB / book'
-                  : 'Open local comic / PDF',
+              tooltip: switch (category) {
+                FeedCategory.novel => 'Open local EPUB / book',
+                FeedCategory.pdf => 'Open local PDF',
+                _ => 'Open local comic / PDF',
+              },
               icon: Icon(Icons.folder_open, color: c.accent),
               onPressed: controller.pickAndOpenFile,
             ),
