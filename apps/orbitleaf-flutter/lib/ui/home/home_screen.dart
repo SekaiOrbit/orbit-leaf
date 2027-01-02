@@ -569,26 +569,251 @@ class _ProfileBody extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 20),
-        Text(
-          'Appearance',
-          style: TextStyle(
-            color: c.textSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<ThemeChoice>(
-          segments: const [
-            ButtonSegment(value: ThemeChoice.system, label: Text('System')),
-            ButtonSegment(value: ThemeChoice.light, label: Text('Light')),
-            ButtonSegment(value: ThemeChoice.dark, label: Text('Dark')),
+        const SizedBox(height: 16),
+        _GroupedMenuCard(
+          items: [
+            _MenuItemData(
+              icon: Icons.settings_outlined,
+              title: 'Settings',
+              subtitle: 'Theme (${controller.themeChoice.name}) • Reading • Storage',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _ProfileSettingsPage(controller: controller),
+                  ),
+                );
+              },
+            ),
+            _MenuItemData(
+              icon: Icons.sync,
+              title: 'Sync',
+              subtitle: 'Local only • Cloud sync coming soon',
+              onTap: () => _showComingSoon(context, 'Sync'),
+            ),
           ],
-          selected: {controller.themeChoice},
-          onSelectionChanged: (sel) => controller.setThemeChoice(sel.first),
+        ),
+        const SizedBox(height: 12),
+        _GroupedMenuCard(
+          items: [
+            _MenuItemData(
+              icon: Icons.rss_feed,
+              title: 'Feed',
+              subtitle: 'RSS, OPDS & custom sources',
+              onTap: () => _showComingSoon(context, 'Feed sources'),
+            ),
+            _MenuItemData(
+              icon: Icons.memory_outlined,
+              title: 'Models',
+              subtitle: 'Offline AI & OCR models',
+              onTap: () => _showComingSoon(context, 'Models'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _GroupedMenuCard(
+          items: [
+            _MenuItemData(
+              icon: Icons.arrow_circle_up_outlined,
+              title: 'Updates',
+              subtitle: "You're up to date",
+              onTap: () => _showComingSoon(context, 'Updates'),
+            ),
+            _MenuItemData(
+              icon: Icons.info_outline,
+              title: 'About',
+              subtitle: 'OrbitLeaf • v0.1.0',
+              onTap: () {
+                showAboutDialog(
+                  context: context,
+                  applicationName: 'OrbitLeaf',
+                  applicationVersion: '0.1.0',
+                  applicationLegalese:
+                      'Permissively licensed document reader & PDF tools.',
+                );
+              },
+            ),
+          ],
         ),
       ],
+    );
+  }
+
+  void _showComingSoon(BuildContext context, String feature) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$feature coming soon.')),
+    );
+  }
+}
+
+class _MenuItemData {
+  const _MenuItemData({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Widget? trailing;
+}
+
+class _GroupedMenuCard extends StatelessWidget {
+  const _GroupedMenuCard({required this.items});
+  final List<_MenuItemData> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pdfColors;
+    return Container(
+      decoration: BoxDecoration(
+        color: c.surfaceRaised,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0)
+              Divider(
+                height: 1,
+                thickness: 1,
+                indent: 72,
+                color: c.textSecondary.withValues(alpha: 0.14),
+              ),
+            InkWell(
+              onTap: items[i].onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: c.accent.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(items[i].icon, color: c.accent, size: 22),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            items[i].title,
+                            style: TextStyle(
+                              color: c.text,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            items[i].subtitle,
+                            style: TextStyle(
+                              color: c.textSecondary,
+                              fontSize: 12.5,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (items[i].trailing != null) ...[
+                      items[i].trailing!,
+                      const SizedBox(width: 8),
+                    ],
+                    Icon(
+                      Icons.chevron_right,
+                      color: c.textSecondary,
+                      size: 20,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ProfileSettingsPage extends StatelessWidget {
+  const _ProfileSettingsPage({required this.controller});
+  final AppController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final c = context.pdfColors;
+        return Scaffold(
+          backgroundColor: c.home,
+          appBar: AppBar(
+            backgroundColor: c.home,
+            foregroundColor: c.text,
+            elevation: 0,
+            title: const Text(
+              'Settings',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 24),
+            ),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _GroupedMenuCard(
+                items: [
+                  _MenuItemData(
+                    icon: Icons.palette_outlined,
+                    title: 'Theme',
+                    subtitle: switch (controller.themeChoice) {
+                      ThemeChoice.system => 'Follows the system',
+                      ThemeChoice.light => 'Light mode',
+                      ThemeChoice.dark => 'Dark mode',
+                    },
+                    onTap: () {
+                      final next = switch (controller.themeChoice) {
+                        ThemeChoice.system => ThemeChoice.dark,
+                        ThemeChoice.dark => ThemeChoice.light,
+                        ThemeChoice.light => ThemeChoice.system,
+                      };
+                      controller.setThemeChoice(next);
+                    },
+                  ),
+                  _MenuItemData(
+                    icon: Icons.menu_book_outlined,
+                    title: 'Reading',
+                    subtitle: 'Progress saving • Pinch to zoom • Night mode',
+                    onTap: () {},
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _GroupedMenuCard(
+                items: [
+                  _MenuItemData(
+                    icon: Icons.storage_outlined,
+                    title: 'Storage',
+                    subtitle: '${controller.recentFiles.length} recent documents',
+                    onTap: () {},
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
