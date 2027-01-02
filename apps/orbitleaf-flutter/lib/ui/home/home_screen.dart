@@ -681,6 +681,12 @@ class _ProfileBody extends StatelessWidget {
         _GroupedMenuCard(
           items: [
             _MenuItemData(
+              icon: Icons.backup_outlined,
+              title: 'Backup & Restore',
+              subtitle: 'Local backup & restore coming soon',
+              onTap: () => _showComingSoon(context, 'Backup & Restore'),
+            ),
+            _MenuItemData(
               icon: Icons.arrow_circle_up_outlined,
               title: 'Updates',
               subtitle: "You're up to date",
