@@ -23,6 +23,7 @@ This document defines the built-in **Starter Feed Directory** and the rules gove
 | Project Gutenberg | Project Gutenberg | Novel | Public Domain | https://www.gutenberg.org/ | https://www.gutenberg.org/ebooks.opds/ |
 | Standard Ebooks | Standard Ebooks | Novel | CC0-1.0 / Public Domain | https://standardebooks.org/ | https://standardebooks.org/feeds/opds |
 | Internet Archive Texts | Internet Archive | Novel | Public Domain / Open | https://archive.org/ | https://archive.org/services/collection-rss.php?collection=texts |
+| Feedbooks Public Domain | Feedbooks | Novel | Public Domain | https://www.feedbooks.com/publicdomain | https://www.feedbooks.com/publicdomain/catalog.atom |
 | Wikipedia Featured | Wikimedia Contributors | Wiki | CC BY-SA 4.0 | https://en.wikipedia.org/ | https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=featured&feedformat=atom |
 | NASA Breaking News | NASA | News | Public Domain (US Gov) | https://www.nasa.gov/ | https://www.nasa.gov/news-release/feed/ |
 | NOAA News | NOAA | News | Public Domain (US Gov) | https://www.noaa.gov/ | https://www.noaa.gov/news-releases/feed |

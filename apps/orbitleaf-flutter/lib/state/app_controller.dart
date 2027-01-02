@@ -66,6 +66,15 @@ class AppController extends ChangeNotifier {
       category: FeedCategory.novel,
     ),
     FeedSource(
+      id: 'builtin.feedbooks_pd',
+      name: 'Feedbooks Public Domain',
+      author: 'Feedbooks',
+      url: 'https://www.feedbooks.com/publicdomain/catalog.atom',
+      siteUrl: 'https://www.feedbooks.com/publicdomain',
+      license: 'Public Domain',
+      category: FeedCategory.novel,
+    ),
+    FeedSource(
       id: 'builtin.wikipedia',
       name: 'Wikipedia Featured',
       author: 'Wikimedia Contributors',
