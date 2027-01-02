@@ -3,7 +3,7 @@ import 'dart:typed_data';
 /// Bottom navigation tabs in HomeScreen (mirrors HomeTab in HomeScreen.kt).
 enum HomeTab {
   home('Home'),
-  files('Files'),
+  hub('Hub'),
   tools('Tools'),
   profile('Profile');
 

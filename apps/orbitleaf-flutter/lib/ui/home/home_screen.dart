@@ -5,7 +5,7 @@ import '../../state/app_controller.dart';
 import '../../theme/pdf_theme.dart';
 import '../tools/pdf_tools_screen.dart';
 
-/// Home shell with 4 bottom tabs: Home, Files, Tools, Profile.
+/// Home shell with 4 bottom tabs: Home, Hub, Tools, Profile.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.controller});
 
@@ -51,7 +51,7 @@ class HomeScreen extends StatelessWidget {
       ),
       body: switch (tab) {
         HomeTab.home => _HomeBody(controller: controller),
-        HomeTab.files => _FilesBody(controller: controller),
+        HomeTab.hub => _HubBody(controller: controller),
         HomeTab.tools => _ToolsBody(controller: controller),
         HomeTab.profile => _ProfileBody(controller: controller),
       },
@@ -74,9 +74,9 @@ class HomeScreen extends StatelessWidget {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.folder_outlined),
-            selectedIcon: Icon(Icons.folder),
-            label: 'Files',
+            icon: Icon(Icons.hub_outlined),
+            selectedIcon: Icon(Icons.hub),
+            label: 'Hub',
           ),
           NavigationDestination(
             icon: Icon(Icons.build_outlined),
@@ -242,8 +242,8 @@ class _HomeBody extends StatelessWidget {
   }
 }
 
-class _FilesBody extends StatelessWidget {
-  const _FilesBody({required this.controller});
+class _HubBody extends StatelessWidget {
+  const _HubBody({required this.controller});
   final AppController controller;
 
   @override
