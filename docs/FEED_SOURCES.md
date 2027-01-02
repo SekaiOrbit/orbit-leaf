@@ -25,6 +25,8 @@ This document defines the built-in **Starter Feed Directory** and the rules gove
 | Internet Archive Texts | Internet Archive | Novel | Public Domain / Open | https://archive.org/ | https://archive.org/services/collection-rss.php?collection=texts |
 | Wikipedia Featured | Wikimedia Contributors | Wiki | CC BY-SA 4.0 | https://en.wikipedia.org/ | https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=featured&feedformat=atom |
 | NASA Breaking News | NASA | News | Public Domain (US Gov) | https://www.nasa.gov/ | https://www.nasa.gov/news-release/feed/ |
+| NOAA News | NOAA | News | Public Domain (US Gov) | https://www.noaa.gov/ | https://www.noaa.gov/news-releases/feed |
+| UN News | United Nations | News | Public / Official RSS | https://news.un.org/ | https://news.un.org/feed/subscribe/en/news/all/rss.xml |
 | Rust Blog | The Rust Project | Feed | MIT / Apache-2.0 | https://blog.rust-lang.org/ | https://blog.rust-lang.org/feed.xml |
 | Flutter Blog | Flutter Team | Feed | BSD-3-Clause / Official | https://blog.flutter.dev/ | https://medium.com/feed/flutter |
 | Pepper&Carrot | David Revoy | Manga | CC BY 4.0 | https://www.peppercarrot.com/ | https://www.peppercarrot.com/en/rss |
