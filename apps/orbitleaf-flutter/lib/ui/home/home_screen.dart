@@ -262,6 +262,54 @@ class _HubBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pdfColors;
     final enabled = controller.enabledFeedSources;
+    final visibleCategories = FeedCategory.values
+        .where((cat) => controller.isCategoryEnabled(cat))
+        .toList();
+
+    if (visibleCategories.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.hub_outlined, size: 52, color: c.accent),
+              const SizedBox(height: 12),
+              Text(
+                'No Hub categories enabled',
+                style: TextStyle(
+                  color: c.text,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Turn on a category in Profile → Feed to show it here. Categories that are off never appear in Hub.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: c.textSecondary, fontSize: 13),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => _FeedSettingsPage(controller: controller),
+                    ),
+                  );
+                },
+                style: FilledButton.styleFrom(
+                  backgroundColor: c.accent,
+                  foregroundColor: c.onAccent,
+                ),
+                icon: const Icon(Icons.rss_feed, size: 18),
+                label: const Text('Feed Settings'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return GridView.builder(
       padding: const EdgeInsets.all(16),
@@ -271,9 +319,9 @@ class _HubBody extends StatelessWidget {
         mainAxisSpacing: 12,
         childAspectRatio: 1.3,
       ),
-      itemCount: FeedCategory.values.length,
+      itemCount: visibleCategories.length,
       itemBuilder: (context, index) {
-        final cat = FeedCategory.values[index];
+        final cat = visibleCategories[index];
         final count = enabled.where((s) => s.category == cat).length;
         return Material(
           color: c.surfaceRaised,
@@ -1093,14 +1141,34 @@ class _FeedSettingsPage extends StatelessWidget {
               for (final cat in FeedCategory.values) ...[
                 if (sources.any((s) => s.category == cat)) ...[
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      cat.label,
-                      style: TextStyle(
-                        color: c.accent,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            cat.label,
+                            style: TextStyle(
+                              color: c.accent,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          controller.isCategoryEnabled(cat)
+                              ? 'Shown in Hub'
+                              : 'Hidden in Hub',
+                          style: TextStyle(
+                            color: c.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Switch(
+                          value: controller.isCategoryEnabled(cat),
+                          onChanged: (v) => controller.toggleCategory(cat, v),
+                        ),
+                      ],
                     ),
                   ),
                   Container(

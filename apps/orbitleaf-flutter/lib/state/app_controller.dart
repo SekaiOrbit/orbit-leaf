@@ -34,6 +34,7 @@ class AppController extends ChangeNotifier {
   String _username = 'OrbitLeaf Reader';
   String? _avatarPath;
   Set<String> _enabledFeedIds = {};
+  Set<FeedCategory> _enabledCategories = {};
   List<FeedSource> _customFeeds = [];
 
   static const List<FeedSource> defaultFeedSources = [
@@ -157,6 +158,11 @@ class AppController extends ChangeNotifier {
   List<FeedSource> get enabledFeedSources =>
       feedSources.where((s) => s.enabled).toList();
 
+  Set<FeedCategory> get enabledCategories => Set.unmodifiable(_enabledCategories);
+
+  bool isCategoryEnabled(FeedCategory category) =>
+      _enabledCategories.contains(category);
+
   Future<void> _init() async {
     _themeChoice = await _store.loadTheme();
     _recentFiles = await _store.loadRecentFiles();
@@ -164,7 +170,18 @@ class AppController extends ChangeNotifier {
     _username = profile.username;
     _avatarPath = profile.avatarPath;
     _enabledFeedIds = await _store.loadEnabledFeeds();
+    _enabledCategories = await _store.loadEnabledCategories();
     _customFeeds = await _store.loadCustomFeeds();
+    notifyListeners();
+  }
+
+  void toggleCategory(FeedCategory category, bool enabled) {
+    if (enabled) {
+      _enabledCategories.add(category);
+    } else {
+      _enabledCategories.remove(category);
+    }
+    unawaited(_store.saveEnabledCategories(_enabledCategories));
     notifyListeners();
   }
 

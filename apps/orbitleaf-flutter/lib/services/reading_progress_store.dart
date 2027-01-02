@@ -13,6 +13,7 @@ class ReadingProgressStore {
   static const _usernameKey = 'orbitleaf.profile.username.v1';
   static const _avatarKey = 'orbitleaf.profile.avatar.v1';
   static const _enabledFeedsKey = 'orbitleaf.feeds.enabled.v1';
+  static const _enabledCategoriesKey = 'orbitleaf.feeds.categories.v1';
   static const _customFeedsKey = 'orbitleaf.feeds.custom.v1';
   static const _maxRecent = 30;
 
@@ -63,6 +64,28 @@ class ReadingProgressStore {
   Future<void> saveEnabledFeeds(Set<String> ids) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_enabledFeedsKey, ids.toList());
+  }
+
+  Future<Set<FeedCategory>> loadEnabledCategories() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getStringList(_enabledCategoriesKey) ?? const [];
+    return raw
+        .map(
+          (name) => FeedCategory.values
+              .where((c) => c.name == name)
+              .cast<FeedCategory?>()
+              .firstWhere((_) => true, orElse: () => null),
+        )
+        .whereType<FeedCategory>()
+        .toSet();
+  }
+
+  Future<void> saveEnabledCategories(Set<FeedCategory> categories) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _enabledCategoriesKey,
+      categories.map((c) => c.name).toList(),
+    );
   }
 
   Future<List<FeedSource>> loadCustomFeeds() async {

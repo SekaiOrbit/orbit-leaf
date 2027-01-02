@@ -6,7 +6,7 @@ This document defines the built-in **Starter Feed Directory** and the rules gove
 
 ## 1. Rules (Play Store & Copyright Compliance)
 
-1. **Off by default:** Every built-in source in the directory starts **disabled (`enabled = false`)**. Nothing is fetched or shown until the user explicitly turns a source on.
+1. **Off by default (Category & Source):** Every category toggle key (`Feed`, `News`, `Manga`, `Novel`, `PDF`, `Wiki`) and every built-in source starts **disabled (`false`)**. If a category's toggle key is **OFF**, that category **never appears in Hub**. Nothing is fetched or shown until the user explicitly turns a category and source on.
 2. **Permissive & open sources only:** Built-in directory entries must be **public domain**, **Creative Commons / open-access**, or **official public RSS/Atom/OPDS feeds**.
    - **Never** add pirated/unauthorized manga, novel, comic, or paywalled sites to the built-in directory.
    - **Never** include a self-updater APK downloader or ad/paywall-stripping logic.
