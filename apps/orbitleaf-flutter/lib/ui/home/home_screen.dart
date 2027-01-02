@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../models/document_models.dart';
 import '../../state/app_controller.dart';
 import '../../theme/pdf_theme.dart';
+import '../hub/hub_category_page.dart';
 import '../tools/pdf_tools_screen.dart';
 
 /// Home shell with 4 bottom tabs: Home, Hub, Tools, Profile.
@@ -248,113 +249,82 @@ class _HubBody extends StatelessWidget {
   const _HubBody({required this.controller});
   final AppController controller;
 
+  IconData _iconForCategory(FeedCategory cat) => switch (cat) {
+        FeedCategory.feed => Icons.rss_feed,
+        FeedCategory.news => Icons.newspaper_outlined,
+        FeedCategory.manga => Icons.auto_stories_outlined,
+        FeedCategory.novel => Icons.menu_book_outlined,
+        FeedCategory.pdf => Icons.picture_as_pdf_outlined,
+        FeedCategory.wiki => Icons.public_outlined,
+      };
+
   @override
   Widget build(BuildContext context) {
     final c = context.pdfColors;
     final enabled = controller.enabledFeedSources;
 
-    if (enabled.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.hub_outlined, size: 52, color: c.accent),
-              const SizedBox(height: 12),
-              Text(
-                'No active sources yet',
-                style: TextStyle(
-                  color: c.text,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Enable starter sources or add your own RSS, manga, novel, wiki, or PDF links.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: c.textSecondary, fontSize: 13),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                alignment: WrapAlignment.center,
-                children: [
-                  FilledButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => _FeedSettingsPage(controller: controller),
-                        ),
-                      );
-                    },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: c.accent,
-                      foregroundColor: c.onAccent,
-                    ),
-                    icon: const Icon(Icons.rss_feed, size: 18),
-                    label: const Text('Configure Feeds'),
+    return GridView.builder(
+      padding: const EdgeInsets.all(16),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 1.3,
+      ),
+      itemCount: FeedCategory.values.length,
+      itemBuilder: (context, index) {
+        final cat = FeedCategory.values[index];
+        final count = enabled.where((s) => s.category == cat).length;
+        return Material(
+          color: c.surfaceRaised,
+          borderRadius: BorderRadius.circular(18),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => HubCategoryPage(
+                    controller: controller,
+                    category: cat,
                   ),
-                  OutlinedButton.icon(
-                    onPressed: controller.pickAndOpenFile,
-                    icon: const Icon(Icons.folder_open, size: 18),
-                    label: const Text('Browse Device'),
+                ),
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: c.accent.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(_iconForCategory(cat), color: c.accent, size: 22),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    cat.label,
+                    style: TextStyle(
+                      color: c.text,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    count == 0 ? 'No active sources' : '$count active',
+                    style: TextStyle(color: c.textSecondary, fontSize: 12),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        for (final cat in FeedCategory.values) ...[
-          if (enabled.any((s) => s.category == cat)) ...[
-            Text(
-              cat.label,
-              style: TextStyle(
-                color: c.accent,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
             ),
-            const SizedBox(height: 8),
-            ...enabled.where((s) => s.category == cat).map(
-                  (s) => Card(
-                    color: c.surfaceRaised,
-                    elevation: 0,
-                    margin: const EdgeInsets.only(bottom: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: ListTile(
-                      title: Text(s.name, style: TextStyle(color: c.text)),
-                      subtitle: Text(
-                        '${s.author} • ${s.url}',
-                        style: TextStyle(color: c.textSecondary, fontSize: 12),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing: Text(
-                        s.category.label,
-                        style: TextStyle(
-                          color: c.accent,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            const SizedBox(height: 12),
-          ],
-        ],
-      ],
+          ),
+        );
+      },
     );
   }
 }

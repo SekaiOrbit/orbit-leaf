@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:orbitleaf/bridge/engine_bridge.dart';
 import 'package:orbitleaf/models/document_models.dart';
+import 'package:orbitleaf/services/rss_feed_service.dart';
 import 'package:orbitleaf/state/app_controller.dart';
 import 'package:orbitleaf/ui/app_root.dart';
 
@@ -203,5 +204,34 @@ void main() {
     expect(enabled[0].category, FeedCategory.manga);
     expect(enabled[1].category, FeedCategory.pdf);
     expect(enabled[2].category, FeedCategory.novel);
+  });
+
+  test('RssFeedService parses RSS 2.0 items with image and summary', () {
+    const src = FeedSource(
+      id: 'test',
+      name: 'Test Feed',
+      author: 'Tester',
+      url: 'https://example.com/rss',
+      siteUrl: 'https://example.com',
+      license: 'MIT',
+      category: FeedCategory.feed,
+      enabled: true,
+    );
+    const xml = '''
+<rss version="2.0">
+  <channel>
+    <item>
+      <title>OrbitLeaf 1.0</title>
+      <link>https://example.com/post-1</link>
+      <description><![CDATA[<img src="https://example.com/pic.jpg"/><p>Hello <b>world</b></p>]]></description>
+    </item>
+  </channel>
+</rss>''';
+    final items = RssFeedService.parseFeedXml(xml, src);
+    expect(items.length, 1);
+    expect(items.first.title, 'OrbitLeaf 1.0');
+    expect(items.first.link, 'https://example.com/post-1');
+    expect(items.first.imageUrl, 'https://example.com/pic.jpg');
+    expect(items.first.summary, 'Hello world');
   });
 }

@@ -143,6 +143,30 @@ class FeedSource {
   }
 }
 
+class FeedArticle {
+  const FeedArticle({
+    required this.id,
+    required this.sourceName,
+    required this.sourceUrl,
+    required this.title,
+    required this.summary,
+    required this.body,
+    required this.link,
+    this.imageUrl,
+    this.publishedAt,
+  });
+
+  final String id;
+  final String sourceName;
+  final String sourceUrl;
+  final String title;
+  final String summary;
+  final String body;
+  final String link;
+  final String? imageUrl;
+  final DateTime? publishedAt;
+}
+
 /// Supported document formats in the multi-tab reader.
 enum DocumentFormat {
   pdf('PDF'),
