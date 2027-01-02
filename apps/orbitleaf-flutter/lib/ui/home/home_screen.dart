@@ -251,19 +251,110 @@ class _HubBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pdfColors;
-    return Center(
-      child: ElevatedButton.icon(
-        onPressed: controller.pickAndOpenFile,
-        icon: const Icon(Icons.folder_open),
-        label: Text(
-          'Browse Device Storage',
-          style: TextStyle(color: c.onAccent),
+    final enabled = controller.enabledFeedSources;
+
+    if (enabled.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.hub_outlined, size: 52, color: c.accent),
+              const SizedBox(height: 12),
+              Text(
+                'No active sources yet',
+                style: TextStyle(
+                  color: c.text,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Enable starter sources or add your own RSS, manga, novel, wiki, or PDF links.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: c.textSecondary, fontSize: 13),
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => _FeedSettingsPage(controller: controller),
+                        ),
+                      );
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: c.accent,
+                      foregroundColor: c.onAccent,
+                    ),
+                    icon: const Icon(Icons.rss_feed, size: 18),
+                    label: const Text('Configure Feeds'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: controller.pickAndOpenFile,
+                    icon: const Icon(Icons.folder_open, size: 18),
+                    label: const Text('Browse Device'),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: c.accent,
-          foregroundColor: c.onAccent,
-        ),
-      ),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final cat in FeedCategory.values) ...[
+          if (enabled.any((s) => s.category == cat)) ...[
+            Text(
+              cat.label,
+              style: TextStyle(
+                color: c.accent,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            ...enabled.where((s) => s.category == cat).map(
+                  (s) => Card(
+                    color: c.surfaceRaised,
+                    elevation: 0,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: ListTile(
+                      title: Text(s.name, style: TextStyle(color: c.text)),
+                      subtitle: Text(
+                        '${s.author} • ${s.url}',
+                        style: TextStyle(color: c.textSecondary, fontSize: 12),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: Text(
+                        s.category.label,
+                        style: TextStyle(
+                          color: c.accent,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ],
     );
   }
 }
@@ -598,8 +689,15 @@ class _ProfileBody extends StatelessWidget {
             _MenuItemData(
               icon: Icons.rss_feed,
               title: 'Feed',
-              subtitle: 'RSS, OPDS & custom sources',
-              onTap: () => _showComingSoon(context, 'Feed sources'),
+              subtitle:
+                  '${controller.enabledFeedSources.length} active • Add RSS, manga, novel, PDF links',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _FeedSettingsPage(controller: controller),
+                  ),
+                );
+              },
             ),
             _MenuItemData(
               icon: Icons.memory_outlined,
@@ -891,6 +989,214 @@ class _SearchPageState extends State<_SearchPage> {
                 );
               },
             ),
+    );
+  }
+}
+
+class _FeedSettingsPage extends StatelessWidget {
+  const _FeedSettingsPage({required this.controller});
+  final AppController controller;
+
+  Future<void> _showAddLinkDialog(BuildContext context) async {
+    final urlCtrl = TextEditingController();
+    final nameCtrl = TextEditingController();
+    FeedCategory? selectedCategory;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('Add Feed or Link'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: urlCtrl,
+                  autofocus: true,
+                  keyboardType: TextInputType.url,
+                  decoration: const InputDecoration(
+                    labelText: 'Link URL *',
+                    hintText: 'https://example.com/feed.xml',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Name (optional)',
+                    hintText: 'Auto-detected from link if empty',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<FeedCategory?>(
+                  initialValue: selectedCategory,
+                  decoration: const InputDecoration(
+                    labelText: 'Category (optional)',
+                  ),
+                  items: [
+                    const DropdownMenuItem<FeedCategory?>(
+                      value: null,
+                      child: Text('Auto (let app decide)'),
+                    ),
+                    ...FeedCategory.values.map(
+                      (cat) => DropdownMenuItem<FeedCategory?>(
+                        value: cat,
+                        child: Text(cat.label),
+                      ),
+                    ),
+                  ],
+                  onChanged: (val) =>
+                      setDialogState(() => selectedCategory = val),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final rawUrl = urlCtrl.text.trim();
+    final rawName = nameCtrl.text.trim();
+    urlCtrl.dispose();
+    nameCtrl.dispose();
+
+    if (confirmed == true && rawUrl.isNotEmpty) {
+      controller.addCustomFeed(
+        url: rawUrl,
+        name: rawName.isEmpty ? null : rawName,
+        category: selectedCategory,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final c = context.pdfColors;
+        final sources = controller.feedSources;
+
+        return Scaffold(
+          backgroundColor: c.home,
+          appBar: AppBar(
+            backgroundColor: c.home,
+            foregroundColor: c.text,
+            elevation: 0,
+            title: const Text(
+              'Feed',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 24),
+            ),
+            actions: [
+              IconButton(
+                tooltip: 'Add link',
+                icon: Icon(Icons.add, color: c.accent, size: 26),
+                onPressed: () => _showAddLinkDialog(context),
+              ),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Text(
+                'All built-in sources are off by default. Enable a starter source or tap + to add your own RSS, manga, novel, wiki, or PDF link.',
+                style: TextStyle(color: c.textSecondary, fontSize: 12.5),
+              ),
+              const SizedBox(height: 16),
+              for (final cat in FeedCategory.values) ...[
+                if (sources.any((s) => s.category == cat)) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(
+                      cat.label,
+                      style: TextStyle(
+                        color: c.accent,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: c.surfaceRaised,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (final entry in sources
+                            .where((s) => s.category == cat)
+                            .toList()
+                            .asMap()
+                            .entries) ...[
+                          if (entry.key > 0)
+                            Divider(
+                              height: 1,
+                              thickness: 1,
+                              indent: 16,
+                              color: c.textSecondary.withValues(alpha: 0.14),
+                            ),
+                          SwitchListTile(
+                            value: entry.value.enabled,
+                            onChanged: (v) =>
+                                controller.toggleFeedSource(entry.value.id, v),
+                            title: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    entry.value.name,
+                                    style: TextStyle(
+                                      color: c.text,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                if (entry.value.isCustom)
+                                  IconButton(
+                                    tooltip: 'Remove link',
+                                    icon: Icon(
+                                      Icons.delete_outline,
+                                      color: c.textSecondary,
+                                      size: 18,
+                                    ),
+                                    onPressed: () => controller
+                                        .removeCustomFeed(entry.value.id),
+                                  ),
+                              ],
+                            ),
+                            subtitle: Text(
+                              '${entry.value.author} • ${entry.value.license}\n${entry.value.url}',
+                              style: TextStyle(
+                                color: c.textSecondary,
+                                fontSize: 11.5,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            isThreeLine: true,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

@@ -33,6 +33,101 @@ class AppController extends ChangeNotifier {
   final Map<int, UniversalDocument> _universalDocs = {};
   String _username = 'OrbitLeaf Reader';
   String? _avatarPath;
+  Set<String> _enabledFeedIds = {};
+  List<FeedSource> _customFeeds = [];
+
+  static const List<FeedSource> defaultFeedSources = [
+    FeedSource(
+      id: 'builtin.gutenberg',
+      name: 'Project Gutenberg',
+      author: 'Project Gutenberg',
+      url: 'https://www.gutenberg.org/ebooks.opds/',
+      siteUrl: 'https://www.gutenberg.org/',
+      license: 'Public Domain',
+      category: FeedCategory.novel,
+    ),
+    FeedSource(
+      id: 'builtin.standardebooks',
+      name: 'Standard Ebooks',
+      author: 'Standard Ebooks',
+      url: 'https://standardebooks.org/feeds/opds',
+      siteUrl: 'https://standardebooks.org/',
+      license: 'CC0-1.0 / Public Domain',
+      category: FeedCategory.novel,
+    ),
+    FeedSource(
+      id: 'builtin.archive_texts',
+      name: 'Internet Archive Texts',
+      author: 'Internet Archive',
+      url: 'https://archive.org/services/collection-rss.php?collection=texts',
+      siteUrl: 'https://archive.org/',
+      license: 'Public Domain / Open',
+      category: FeedCategory.novel,
+    ),
+    FeedSource(
+      id: 'builtin.wikipedia',
+      name: 'Wikipedia Featured',
+      author: 'Wikimedia Contributors',
+      url: 'https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=featured&feedformat=atom',
+      siteUrl: 'https://en.wikipedia.org/',
+      license: 'CC BY-SA 4.0',
+      category: FeedCategory.wiki,
+    ),
+    FeedSource(
+      id: 'builtin.nasa',
+      name: 'NASA Breaking News',
+      author: 'NASA',
+      url: 'https://www.nasa.gov/news-release/feed/',
+      siteUrl: 'https://www.nasa.gov/',
+      license: 'Public Domain (US Gov)',
+      category: FeedCategory.news,
+    ),
+    FeedSource(
+      id: 'builtin.rust_blog',
+      name: 'Rust Blog',
+      author: 'The Rust Project',
+      url: 'https://blog.rust-lang.org/feed.xml',
+      siteUrl: 'https://blog.rust-lang.org/',
+      license: 'MIT / Apache-2.0',
+      category: FeedCategory.feed,
+    ),
+    FeedSource(
+      id: 'builtin.flutter_blog',
+      name: 'Flutter Blog',
+      author: 'Flutter Team',
+      url: 'https://medium.com/feed/flutter',
+      siteUrl: 'https://blog.flutter.dev/',
+      license: 'BSD-3-Clause / Official',
+      category: FeedCategory.feed,
+    ),
+    FeedSource(
+      id: 'builtin.peppercarrot',
+      name: 'Pepper&Carrot',
+      author: 'David Revoy',
+      url: 'https://www.peppercarrot.com/en/rss',
+      siteUrl: 'https://www.peppercarrot.com/',
+      license: 'CC BY 4.0',
+      category: FeedCategory.manga,
+    ),
+    FeedSource(
+      id: 'builtin.xkcd',
+      name: 'xkcd',
+      author: 'Randall Munroe',
+      url: 'https://xkcd.com/atom.xml',
+      siteUrl: 'https://xkcd.com/',
+      license: 'CC BY-NC 2.5',
+      category: FeedCategory.manga,
+    ),
+    FeedSource(
+      id: 'builtin.arxiv_ai',
+      name: 'arXiv CS.AI Papers',
+      author: 'Cornell University / Authors',
+      url: 'https://rss.arxiv.org/rss/cs.AI',
+      siteUrl: 'https://arxiv.org/',
+      license: 'Open Access',
+      category: FeedCategory.pdf,
+    ),
+  ];
 
   EngineBridge get bridge => _bridge;
   UniversalDocument? get activeUniversal =>
@@ -53,12 +148,75 @@ class AppController extends ChangeNotifier {
   String get username => _username;
   String? get avatarPath => _avatarPath;
 
+  List<FeedSource> get feedSources => [
+        for (final s in defaultFeedSources)
+          s.copyWith(enabled: _enabledFeedIds.contains(s.id)),
+        ..._customFeeds,
+      ];
+
+  List<FeedSource> get enabledFeedSources =>
+      feedSources.where((s) => s.enabled).toList();
+
   Future<void> _init() async {
     _themeChoice = await _store.loadTheme();
     _recentFiles = await _store.loadRecentFiles();
     final profile = await _store.loadProfile();
     _username = profile.username;
     _avatarPath = profile.avatarPath;
+    _enabledFeedIds = await _store.loadEnabledFeeds();
+    _customFeeds = await _store.loadCustomFeeds();
+    notifyListeners();
+  }
+
+  void toggleFeedSource(String id, bool enabled) {
+    final customIdx = _customFeeds.indexWhere((f) => f.id == id);
+    if (customIdx != -1) {
+      _customFeeds[customIdx] = _customFeeds[customIdx].copyWith(enabled: enabled);
+      unawaited(_store.saveCustomFeeds(_customFeeds));
+    } else {
+      if (enabled) {
+        _enabledFeedIds.add(id);
+      } else {
+        _enabledFeedIds.remove(id);
+      }
+      unawaited(_store.saveEnabledFeeds(_enabledFeedIds));
+    }
+    notifyListeners();
+  }
+
+  void addCustomFeed({
+    required String url,
+    String? name,
+    FeedCategory? category,
+  }) {
+    final trimmed = url.trim();
+    if (trimmed.isEmpty) return;
+    final normalized =
+        trimmed.contains('://') ? trimmed : 'https://$trimmed';
+    final uri = Uri.tryParse(normalized);
+    final resolvedName = (name != null && name.trim().isNotEmpty)
+        ? name.trim()
+        : (uri?.host.isNotEmpty == true ? uri!.host : normalized);
+    final resolvedCategory = category ?? FeedCategory.detectFromUrl(normalized);
+    final feed = FeedSource(
+      id: 'custom.${DateTime.now().microsecondsSinceEpoch}',
+      name: resolvedName,
+      author: 'User Link',
+      url: normalized,
+      siteUrl: uri != null && uri.hasScheme ? '${uri.scheme}://${uri.host}' : normalized,
+      license: 'User Added',
+      category: resolvedCategory,
+      enabled: true,
+      isCustom: true,
+    );
+    _customFeeds = [..._customFeeds, feed];
+    unawaited(_store.saveCustomFeeds(_customFeeds));
+    notifyListeners();
+  }
+
+  void removeCustomFeed(String id) {
+    _customFeeds = _customFeeds.where((f) => f.id != id).toList();
+    unawaited(_store.saveCustomFeeds(_customFeeds));
     notifyListeners();
   }
 

@@ -12,6 +12,8 @@ class ReadingProgressStore {
   static const _themeKey = 'orbitleaf.theme.v1';
   static const _usernameKey = 'orbitleaf.profile.username.v1';
   static const _avatarKey = 'orbitleaf.profile.avatar.v1';
+  static const _enabledFeedsKey = 'orbitleaf.feeds.enabled.v1';
+  static const _customFeedsKey = 'orbitleaf.feeds.custom.v1';
   static const _maxRecent = 30;
 
   Future<ThemeChoice> loadTheme() async {
@@ -51,6 +53,40 @@ class ReadingProgressStore {
     } else {
       await prefs.setString(_avatarKey, avatarPath);
     }
+  }
+
+  Future<Set<String>> loadEnabledFeeds() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getStringList(_enabledFeedsKey) ?? const []).toSet();
+  }
+
+  Future<void> saveEnabledFeeds(Set<String> ids) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_enabledFeedsKey, ids.toList());
+  }
+
+  Future<List<FeedSource>> loadCustomFeeds() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_customFeedsKey);
+    if (raw == null || raw.isEmpty) return const [];
+    try {
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .whereType<Map<String, dynamic>>()
+          .map(FeedSource.fromJson)
+          .whereType<FeedSource>()
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<void> saveCustomFeeds(List<FeedSource> feeds) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _customFeedsKey,
+      jsonEncode(feeds.map((f) => f.toJson()).toList()),
+    );
   }
 
   Future<({int page, double scrollProgress, double zoom})?> loadProgress(

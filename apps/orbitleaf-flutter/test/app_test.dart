@@ -185,4 +185,23 @@ void main() {
     expect(controller.activeTab?.document.format, DocumentFormat.spreadsheet);
     expect(find.text('OrbitLeaf'), findsOneWidget);
   });
+
+  test('Feed sources are off by default and custom links auto-categorize', () {
+    final controller = AppController(bridge: _TestEngineBridge());
+    expect(controller.feedSources, isNotEmpty);
+    expect(controller.enabledFeedSources, isEmpty);
+
+    controller.addCustomFeed(url: 'https://example.com/manga/one');
+    controller.addCustomFeed(url: 'https://example.com/paper.pdf');
+    controller.addCustomFeed(
+      url: 'https://example.com/feed.xml',
+      category: FeedCategory.novel,
+    );
+
+    final enabled = controller.enabledFeedSources;
+    expect(enabled.length, 3);
+    expect(enabled[0].category, FeedCategory.manga);
+    expect(enabled[1].category, FeedCategory.pdf);
+    expect(enabled[2].category, FeedCategory.novel);
+  });
 }

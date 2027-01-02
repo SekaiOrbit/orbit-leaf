@@ -11,6 +11,138 @@ enum HomeTab {
   final String label;
 }
 
+/// Automatic or user-selected category for feeds and web links.
+enum FeedCategory {
+  feed('Feed'),
+  news('News'),
+  manga('Manga'),
+  novel('Novel'),
+  pdf('PDF'),
+  wiki('Wiki');
+
+  const FeedCategory(this.label);
+  final String label;
+
+  /// Automatically infer category from a URL when the user leaves it empty.
+  static FeedCategory detectFromUrl(String rawUrl) {
+    final lower = rawUrl.trim().toLowerCase();
+    if (lower.endsWith('.pdf') ||
+        lower.contains('/pdf/') ||
+        lower.contains('arxiv.org')) {
+      return FeedCategory.pdf;
+    }
+    if (lower.contains('wikipedia.org') ||
+        lower.contains('wikimedia.org') ||
+        lower.contains('fandom.com') ||
+        lower.contains('wiki')) {
+      return FeedCategory.wiki;
+    }
+    if (lower.contains('manga') ||
+        lower.contains('comic') ||
+        lower.contains('webtoon') ||
+        lower.contains('peppercarrot') ||
+        lower.contains('xkcd') ||
+        lower.contains('.cbz')) {
+      return FeedCategory.manga;
+    }
+    if (lower.contains('opds') ||
+        lower.contains('gutenberg') ||
+        lower.contains('standardebooks') ||
+        lower.contains('novel') ||
+        lower.contains('epub') ||
+        lower.contains('fiction') ||
+        lower.contains('story') ||
+        lower.contains('book')) {
+      return FeedCategory.novel;
+    }
+    if (lower.contains('news') ||
+        lower.contains('nasa.gov') ||
+        lower.contains('bbc.') ||
+        lower.contains('reuters.') ||
+        lower.contains('apnews.')) {
+      return FeedCategory.news;
+    }
+    return FeedCategory.feed;
+  }
+}
+
+class FeedSource {
+  const FeedSource({
+    required this.id,
+    required this.name,
+    required this.author,
+    required this.url,
+    required this.siteUrl,
+    required this.license,
+    required this.category,
+    this.enabled = false,
+    this.isCustom = false,
+  });
+
+  final String id;
+  final String name;
+  final String author;
+  final String url;
+  final String siteUrl;
+  final String license;
+  final FeedCategory category;
+  final bool enabled;
+  final bool isCustom;
+
+  FeedSource copyWith({
+    bool? enabled,
+    FeedCategory? category,
+    String? name,
+  }) {
+    return FeedSource(
+      id: id,
+      name: name ?? this.name,
+      author: author,
+      url: url,
+      siteUrl: siteUrl,
+      license: license,
+      category: category ?? this.category,
+      enabled: enabled ?? this.enabled,
+      isCustom: isCustom,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'author': author,
+        'url': url,
+        'siteUrl': siteUrl,
+        'license': license,
+        'category': category.name,
+        'enabled': enabled,
+        'isCustom': isCustom,
+      };
+
+  static FeedSource? fromJson(Map<String, dynamic> json) {
+    final id = json['id'] as String?;
+    final name = json['name'] as String?;
+    final url = json['url'] as String?;
+    if (id == null || name == null || url == null) return null;
+    final catName = json['category'] as String?;
+    final cat = FeedCategory.values.firstWhere(
+      (c) => c.name == catName,
+      orElse: () => FeedCategory.detectFromUrl(url),
+    );
+    return FeedSource(
+      id: id,
+      name: name,
+      author: (json['author'] as String?) ?? 'User Link',
+      url: url,
+      siteUrl: (json['siteUrl'] as String?) ?? url,
+      license: (json['license'] as String?) ?? 'User Added',
+      category: cat,
+      enabled: (json['enabled'] as bool?) ?? true,
+      isCustom: (json['isCustom'] as bool?) ?? true,
+    );
+  }
+}
+
 /// Supported document formats in the multi-tab reader.
 enum DocumentFormat {
   pdf('PDF'),
