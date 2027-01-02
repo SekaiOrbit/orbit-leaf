@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../bridge/engine_bridge.dart';
 import '../models/document_models.dart';
 import '../services/reading_progress_store.dart';
+import '../services/webdav_sync_service.dart';
 import '../theme/pdf_theme.dart';
 
 /// Top-level application state (mirrors AppViewModel.kt + multi-tab reader state).
@@ -36,6 +38,8 @@ class AppController extends ChangeNotifier {
   Set<String> _enabledFeedIds = {};
   Set<FeedCategory> _enabledCategories = {};
   List<FeedSource> _customFeeds = [];
+  ({String url, String username, String password, String folder, int? lastSyncMillis})?
+      _webdavConfig;
 
   static const List<FeedSource> defaultFeedSources = [
     FeedSource(
@@ -235,6 +239,12 @@ class AppController extends ChangeNotifier {
   bool isCategoryEnabled(FeedCategory category) =>
       _enabledCategories.contains(category);
 
+  bool get isWebDavConnected => _webdavConfig != null;
+  String? get webDavUsername => _webdavConfig?.username;
+  String? get webDavUrl => _webdavConfig?.url;
+  String get webDavFolder => _webdavConfig?.folder ?? '/OrbitLeaf';
+  int? get webDavLastSyncMillis => _webdavConfig?.lastSyncMillis;
+
   Future<void> _init() async {
     _themeChoice = await _store.loadTheme();
     _recentFiles = await _store.loadRecentFiles();
@@ -244,6 +254,90 @@ class AppController extends ChangeNotifier {
     _enabledFeedIds = await _store.loadEnabledFeeds();
     _enabledCategories = await _store.loadEnabledCategories();
     _customFeeds = await _store.loadCustomFeeds();
+    _webdavConfig = await _store.loadWebDavConfig();
+    notifyListeners();
+  }
+
+  Future<({bool ok, String message})> loginWebDav({
+    required String url,
+    required String username,
+    required String password,
+    required String folder,
+  }) async {
+    final service = WebDavSyncService();
+    final cleanFolder = folder.trim().isEmpty ? '/OrbitLeaf' : folder.trim();
+    final res = await service.testAndEnsureFolder(
+      serverUrl: url,
+      username: username,
+      password: password,
+      folder: cleanFolder,
+    );
+    if (res.ok) {
+      _webdavConfig = (
+        url: url.trim(),
+        username: username.trim(),
+        password: password,
+        folder: cleanFolder,
+        lastSyncMillis: _webdavConfig?.lastSyncMillis,
+      );
+      await _store.saveWebDavConfig(
+        url: _webdavConfig!.url,
+        username: _webdavConfig!.username,
+        password: _webdavConfig!.password,
+        folder: _webdavConfig!.folder,
+        lastSyncMillis: _webdavConfig!.lastSyncMillis,
+      );
+      notifyListeners();
+    }
+    return res;
+  }
+
+  Future<({bool ok, String message})> syncWebDavNow() async {
+    final cfg = _webdavConfig;
+    if (cfg == null) {
+      return (ok: false, message: 'Connect a WebDAV account first.');
+    }
+    final payload = jsonEncode({
+      'version': 1,
+      'username': _username,
+      'theme': _themeChoice.name,
+      'enabledCategories': _enabledCategories.map((c) => c.name).toList(),
+      'enabledFeeds': _enabledFeedIds.toList(),
+      'customFeeds': _customFeeds.map((f) => f.toJson()).toList(),
+      'recentFiles': _recentFiles.map((r) => r.toJson()).toList(),
+      'syncedAt': DateTime.now().toIso8601String(),
+    });
+    final res = await WebDavSyncService().uploadSnapshot(
+      serverUrl: cfg.url,
+      username: cfg.username,
+      password: cfg.password,
+      folder: cfg.folder,
+      jsonPayload: payload,
+    );
+    if (res.ok) {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      _webdavConfig = (
+        url: cfg.url,
+        username: cfg.username,
+        password: cfg.password,
+        folder: cfg.folder,
+        lastSyncMillis: now,
+      );
+      await _store.saveWebDavConfig(
+        url: cfg.url,
+        username: cfg.username,
+        password: cfg.password,
+        folder: cfg.folder,
+        lastSyncMillis: now,
+      );
+      notifyListeners();
+    }
+    return res;
+  }
+
+  Future<void> disconnectWebDav() async {
+    _webdavConfig = null;
+    await _store.clearWebDavConfig();
     notifyListeners();
   }
 

@@ -15,6 +15,7 @@ class ReadingProgressStore {
   static const _enabledFeedsKey = 'orbitleaf.feeds.enabled.v1';
   static const _enabledCategoriesKey = 'orbitleaf.feeds.categories.v1';
   static const _customFeedsKey = 'orbitleaf.feeds.custom.v1';
+  static const _webdavKey = 'orbitleaf.sync.webdav.v1';
   static const _maxRecent = 30;
 
   Future<ThemeChoice> loadTheme() async {
@@ -110,6 +111,54 @@ class ReadingProgressStore {
       _customFeedsKey,
       jsonEncode(feeds.map((f) => f.toJson()).toList()),
     );
+  }
+
+  Future<({String url, String username, String password, String folder, int? lastSyncMillis})?>
+      loadWebDavConfig() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_webdavKey);
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final map = jsonDecode(raw) as Map<String, dynamic>;
+      final url = map['url'] as String?;
+      final username = map['username'] as String?;
+      final password = map['password'] as String?;
+      if (url == null || username == null || password == null) return null;
+      return (
+        url: url,
+        username: username,
+        password: password,
+        folder: (map['folder'] as String?) ?? '/OrbitLeaf',
+        lastSyncMillis: (map['lastSyncMillis'] as num?)?.toInt(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveWebDavConfig({
+    required String url,
+    required String username,
+    required String password,
+    required String folder,
+    int? lastSyncMillis,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _webdavKey,
+      jsonEncode({
+        'url': url,
+        'username': username,
+        'password': password,
+        'folder': folder,
+        'lastSyncMillis': lastSyncMillis,
+      }),
+    );
+  }
+
+  Future<void> clearWebDavConfig() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_webdavKey);
   }
 
   Future<({int page, double scrollProgress, double zoom})?> loadProgress(

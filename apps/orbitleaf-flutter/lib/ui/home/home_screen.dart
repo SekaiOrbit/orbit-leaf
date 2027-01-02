@@ -696,8 +696,16 @@ class _ProfileBody extends StatelessWidget {
             _MenuItemData(
               icon: Icons.sync,
               title: 'Sync',
-              subtitle: 'Local only • Cloud sync coming soon',
-              onTap: () => _showComingSoon(context, 'Sync'),
+              subtitle: controller.isWebDavConnected
+                  ? 'WebDAV connected (${controller.webDavUsername})'
+                  : 'WebDAV • Google Drive • MEGA',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => _SyncSettingsPage(controller: controller),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -1237,6 +1245,240 @@ class _FeedSettingsPage extends StatelessWidget {
                   const SizedBox(height: 16),
                 ],
               ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SyncSettingsPage extends StatefulWidget {
+  const _SyncSettingsPage({required this.controller});
+  final AppController controller;
+
+  @override
+  State<_SyncSettingsPage> createState() => _SyncSettingsPageState();
+}
+
+class _SyncSettingsPageState extends State<_SyncSettingsPage> {
+  bool _busy = false;
+  String? _status;
+
+  Future<void> _showWebDavLoginDialog() async {
+    final urlCtrl = TextEditingController(
+      text: widget.controller.webDavUrl ?? '',
+    );
+    final userCtrl = TextEditingController(
+      text: widget.controller.webDavUsername ?? '',
+    );
+    final passCtrl = TextEditingController();
+    final folderCtrl = TextEditingController(
+      text: widget.controller.webDavFolder,
+    );
+
+    final submit = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('WebDAV Login'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: urlCtrl,
+                keyboardType: TextInputType.url,
+                decoration: const InputDecoration(
+                  labelText: 'Server URL *',
+                  hintText: 'https://cloud.example.com/remote.php/dav/files/user/',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: userCtrl,
+                decoration: const InputDecoration(labelText: 'Username *'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: passCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Password / App Password *',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: folderCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Remote Folder',
+                  hintText: '/OrbitLeaf',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Connect'),
+          ),
+        ],
+      ),
+    );
+
+    final url = urlCtrl.text.trim();
+    final user = userCtrl.text.trim();
+    final pass = passCtrl.text;
+    final folder = folderCtrl.text.trim();
+    urlCtrl.dispose();
+    userCtrl.dispose();
+    passCtrl.dispose();
+    folderCtrl.dispose();
+
+    if (submit != true || url.isEmpty || user.isEmpty || pass.isEmpty) return;
+
+    setState(() {
+      _busy = true;
+      _status = 'Connecting to WebDAV...';
+    });
+    final res = await widget.controller.loginWebDav(
+      url: url,
+      username: user,
+      password: pass,
+      folder: folder,
+    );
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _status = res.message;
+    });
+  }
+
+  Future<void> _syncNow() async {
+    setState(() {
+      _busy = true;
+      _status = 'Syncing with WebDAV...';
+    });
+    final res = await widget.controller.syncWebDavNow();
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _status = res.message;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: widget.controller,
+      builder: (context, _) {
+        final c = context.pdfColors;
+        final connected = widget.controller.isWebDavConnected;
+        final lastSync = widget.controller.webDavLastSyncMillis;
+
+        return Scaffold(
+          backgroundColor: c.home,
+          appBar: AppBar(
+            backgroundColor: c.home,
+            foregroundColor: c.text,
+            elevation: 0,
+            title: const Text(
+              'Sync',
+              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 24),
+            ),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (_busy) const LinearProgressIndicator(),
+              if (_status != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    _status!,
+                    style: TextStyle(color: c.accent, fontSize: 13),
+                  ),
+                ),
+              ],
+              _GroupedMenuCard(
+                items: [
+                  _MenuItemData(
+                    icon: Icons.cloud_done_outlined,
+                    title: 'WebDAV',
+                    subtitle: connected
+                        ? 'Connected as ${widget.controller.webDavUsername}'
+                            '${lastSync != null ? ' • Synced' : ''}'
+                        : 'Tap to sign in with your WebDAV server',
+                    onTap: _busy ? () {} : _showWebDavLoginDialog,
+                  ),
+                ],
+              ),
+              if (connected) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: c.accent,
+                          foregroundColor: c.onAccent,
+                        ),
+                        onPressed: _busy ? null : _syncNow,
+                        icon: const Icon(Icons.sync, size: 18),
+                        label: const Text('Sync Now'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    OutlinedButton(
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              await widget.controller.disconnectWebDav();
+                              if (!mounted) return;
+                              setState(() => _status = 'WebDAV disconnected.');
+                            },
+                      child: const Text('Sign Out'),
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 16),
+              _GroupedMenuCard(
+                items: [
+                  _MenuItemData(
+                    icon: Icons.add_to_drive_outlined,
+                    title: 'Google Drive',
+                    subtitle: 'Requires OAuth & backend • Coming soon',
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Google Drive sync requires OAuth backend (coming soon).',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  _MenuItemData(
+                    icon: Icons.cloud_queue_outlined,
+                    title: 'MEGA',
+                    subtitle: 'Requires MEGA SDK & auth backend • Coming soon',
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'MEGA sync requires MEGA auth backend (coming soon).',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ],
           ),
         );
