@@ -5,7 +5,7 @@ enum HomeTab {
   home('Home'),
   files('Files'),
   tools('Tools'),
-  search('Search');
+  profile('Profile');
 
   const HomeTab(this.label);
   final String label;

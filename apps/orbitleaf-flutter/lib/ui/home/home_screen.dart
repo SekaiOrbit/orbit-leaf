@@ -5,7 +5,7 @@ import '../../state/app_controller.dart';
 import '../../theme/pdf_theme.dart';
 import '../tools/pdf_tools_screen.dart';
 
-/// Home shell with 4 bottom tabs: Home, Files, Tools, Search (mirrors HomeScreen.kt).
+/// Home shell with 4 bottom tabs: Home, Files, Tools, Profile.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.controller});
 
@@ -37,14 +37,13 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           IconButton(
-            tooltip: 'Toggle theme',
-            icon: Icon(
-              c.dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-              color: c.icon,
-            ),
+            tooltip: 'Search',
+            icon: Icon(Icons.search, color: c.icon),
             onPressed: () {
-              controller.setThemeChoice(
-                c.dark ? ThemeChoice.light : ThemeChoice.dark,
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => _SearchPage(controller: controller),
+                ),
               );
             },
           ),
@@ -54,7 +53,7 @@ class HomeScreen extends StatelessWidget {
         HomeTab.home => _HomeBody(controller: controller),
         HomeTab.files => _FilesBody(controller: controller),
         HomeTab.tools => _ToolsBody(controller: controller),
-        HomeTab.search => _SearchBody(controller: controller),
+        HomeTab.profile => _ProfileBody(controller: controller),
       },
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: c.button,
@@ -85,8 +84,9 @@ class HomeScreen extends StatelessWidget {
             label: 'Tools',
           ),
           NavigationDestination(
-            icon: Icon(Icons.search),
-            label: 'Search',
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
           ),
         ],
       ),
@@ -324,27 +324,133 @@ class _ToolsBody extends StatelessWidget {
   }
 }
 
-class _SearchBody extends StatelessWidget {
-  const _SearchBody({required this.controller});
+class _ProfileBody extends StatelessWidget {
+  const _ProfileBody({required this.controller});
   final AppController controller;
 
   @override
   Widget build(BuildContext context) {
     final c = context.pdfColors;
-    return Padding(
+    return ListView(
       padding: const EdgeInsets.all(16),
-      child: TextField(
-        decoration: InputDecoration(
-          hintText: 'Search documents and text...',
-          prefixIcon: Icon(Icons.search, color: c.icon),
-          filled: true,
-          fillColor: c.surfaceRaised,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
+      children: [
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: CircleAvatar(
+            radius: 26,
+            backgroundColor: c.accent.withValues(alpha: 0.16),
+            child: Icon(Icons.person, color: c.accent, size: 28),
+          ),
+          title: Text(
+            'OrbitLeaf Reader',
+            style: TextStyle(
+              color: c.text,
+              fontWeight: FontWeight.w600,
+              fontSize: 17,
+            ),
+          ),
+          subtitle: Text(
+            '${controller.tabs.length} open • ${controller.recentFiles.length} recent documents',
+            style: TextStyle(color: c.textSecondary, fontSize: 13),
           ),
         ),
+        const SizedBox(height: 16),
+        Text(
+          'Appearance',
+          style: TextStyle(
+            color: c.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        SegmentedButton<ThemeChoice>(
+          segments: const [
+            ButtonSegment(value: ThemeChoice.system, label: Text('System')),
+            ButtonSegment(value: ThemeChoice.light, label: Text('Light')),
+            ButtonSegment(value: ThemeChoice.dark, label: Text('Dark')),
+          ],
+          selected: {controller.themeChoice},
+          onSelectionChanged: (sel) => controller.setThemeChoice(sel.first),
+        ),
+      ],
+    );
+  }
+}
+
+class _SearchPage extends StatefulWidget {
+  const _SearchPage({required this.controller});
+  final AppController controller;
+
+  @override
+  State<_SearchPage> createState() => _SearchPageState();
+}
+
+class _SearchPageState extends State<_SearchPage> {
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pdfColors;
+    final q = _query.trim().toLowerCase();
+    final matches = widget.controller.recentFiles
+        .where((f) => q.isEmpty || f.name.toLowerCase().contains(q))
+        .toList();
+
+    return Scaffold(
+      backgroundColor: c.home,
+      appBar: AppBar(
+        backgroundColor: c.surface,
+        foregroundColor: c.text,
+        elevation: 0,
+        title: TextField(
+          autofocus: true,
+          style: TextStyle(color: c.text),
+          decoration: InputDecoration(
+            hintText: 'Search documents...',
+            hintStyle: TextStyle(color: c.textSecondary),
+            border: InputBorder.none,
+          ),
+          onChanged: (v) => setState(() => _query = v),
+        ),
       ),
+      body: matches.isEmpty
+          ? Center(
+              child: Text(
+                'No matching documents',
+                style: TextStyle(color: c.textSecondary),
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: matches.length,
+              itemBuilder: (context, index) {
+                final f = matches[index];
+                return ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: c.surfaceRaised,
+                    child: Text(
+                      f.format.badge,
+                      style: TextStyle(
+                        color: c.red,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  title: Text(f.name, style: TextStyle(color: c.text)),
+                  subtitle: Text(
+                    'Progress: ${(f.progress * 100).round()}%',
+                    style: TextStyle(color: c.textSecondary, fontSize: 12),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    widget.controller.openPath(f.location);
+                  },
+                );
+              },
+            ),
     );
   }
 }
