@@ -138,6 +138,15 @@ class AppController extends ChangeNotifier {
       category: FeedCategory.manga,
     ),
     FeedSource(
+      id: 'builtin.archive_comics',
+      name: 'Internet Archive Comics',
+      author: 'Internet Archive',
+      url: 'https://archive.org/services/collection-rss.php?collection=comics',
+      siteUrl: 'https://archive.org/details/comics',
+      license: 'Public Domain / Open',
+      category: FeedCategory.manga,
+    ),
+    FeedSource(
       id: 'builtin.arxiv_ai',
       name: 'arXiv CS.AI Papers',
       author: 'Cornell University / Authors',

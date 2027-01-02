@@ -404,6 +404,14 @@ class _SourceListCategoryPage extends StatelessWidget {
           category.label,
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 22),
         ),
+        actions: [
+          if (category == FeedCategory.manga)
+            IconButton(
+              tooltip: 'Open local comic / PDF',
+              icon: Icon(Icons.folder_open, color: c.accent),
+              onPressed: controller.pickAndOpenFile,
+            ),
+        ],
       ),
       body: sources.isEmpty
           ? Center(

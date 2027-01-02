@@ -31,4 +31,5 @@ This document defines the built-in **Starter Feed Directory** and the rules gove
 | Flutter Blog | Flutter Team | Feed | BSD-3-Clause / Official | https://blog.flutter.dev/ | https://medium.com/feed/flutter |
 | Pepper&Carrot | David Revoy | Manga | CC BY 4.0 | https://www.peppercarrot.com/ | https://www.peppercarrot.com/en/rss |
 | xkcd | Randall Munroe | Manga | CC BY-NC 2.5 | https://xkcd.com/ | https://xkcd.com/atom.xml |
+| Internet Archive Comics | Internet Archive | Manga | Public Domain / Open | https://archive.org/details/comics | https://archive.org/services/collection-rss.php?collection=comics |
 | arXiv CS.AI Papers | Cornell University / Authors | PDF | Open Access | https://arxiv.org/ | https://rss.arxiv.org/rss/cs.AI |
