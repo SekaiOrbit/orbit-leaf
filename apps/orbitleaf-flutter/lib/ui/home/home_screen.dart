@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../../models/document_models.dart';
@@ -328,33 +330,152 @@ class _ProfileBody extends StatelessWidget {
   const _ProfileBody({required this.controller});
   final AppController controller;
 
+  Future<void> _editUsername(BuildContext context) async {
+    final textCtrl = TextEditingController(text: controller.username);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Edit Username'),
+        content: TextField(
+          controller: textCtrl,
+          autofocus: true,
+          maxLength: 32,
+          decoration: const InputDecoration(hintText: 'Enter your name'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(textCtrl.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    textCtrl.dispose();
+    if (updated != null && updated.isNotEmpty) {
+      controller.setUsername(updated);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.pdfColors;
+    final avatarPath = controller.avatarPath;
+    final hasAvatar = avatarPath != null && File(avatarPath).existsSync();
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: CircleAvatar(
-            radius: 26,
-            backgroundColor: c.accent.withValues(alpha: 0.16),
-            child: Icon(Icons.person, color: c.accent, size: 28),
+        Card(
+          color: c.surfaceRaised,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
-          title: Text(
-            'OrbitLeaf Reader',
-            style: TextStyle(
-              color: c.text,
-              fontWeight: FontWeight.w600,
-              fontSize: 17,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: controller.pickAvatar,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          CircleAvatar(
+                            radius: 32,
+                            backgroundColor: c.accent.withValues(alpha: 0.16),
+                            backgroundImage:
+                                hasAvatar ? FileImage(File(avatarPath)) : null,
+                            child: hasAvatar
+                                ? null
+                                : Icon(Icons.person, color: c.accent, size: 32),
+                          ),
+                          Positioned(
+                            right: -2,
+                            bottom: -2,
+                            child: CircleAvatar(
+                              radius: 12,
+                              backgroundColor: c.accent,
+                              child: const Icon(
+                                Icons.camera_alt,
+                                size: 13,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Local Account',
+                            style: TextStyle(
+                              color: c.accent,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            controller.username,
+                            style: TextStyle(
+                              color: c.text,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 18,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${controller.tabs.length} open • ${controller.recentFiles.length} recent',
+                            style: TextStyle(
+                              color: c.textSecondary,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Edit username',
+                      icon: Icon(Icons.edit_outlined, color: c.icon, size: 20),
+                      onPressed: () => _editUsername(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: controller.pickAvatar,
+                      icon: const Icon(Icons.photo_outlined, size: 16),
+                      label: const Text('Change Photo'),
+                    ),
+                    if (hasAvatar) ...[
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: controller.clearAvatar,
+                        child: const Text('Reset Photo'),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
             ),
           ),
-          subtitle: Text(
-            '${controller.tabs.length} open • ${controller.recentFiles.length} recent documents',
-            style: TextStyle(color: c.textSecondary, fontSize: 13),
-          ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         Text(
           'Appearance',
           style: TextStyle(

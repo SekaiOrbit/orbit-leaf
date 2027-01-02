@@ -10,6 +10,8 @@ class ReadingProgressStore {
   static const _recentKey = 'orbitleaf.recent_files.v1';
   static const _progressPrefix = 'orbitleaf.progress.v1.';
   static const _themeKey = 'orbitleaf.theme.v1';
+  static const _usernameKey = 'orbitleaf.profile.username.v1';
+  static const _avatarKey = 'orbitleaf.profile.avatar.v1';
   static const _maxRecent = 30;
 
   Future<ThemeChoice> loadTheme() async {
@@ -24,6 +26,31 @@ class ReadingProgressStore {
   Future<void> saveTheme(ThemeChoice choice) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_themeKey, choice.name);
+  }
+
+  Future<({String username, String? avatarPath})> loadProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final name = prefs.getString(_usernameKey);
+    final avatar = prefs.getString(_avatarKey);
+    return (
+      username: (name != null && name.trim().isNotEmpty)
+          ? name.trim()
+          : 'OrbitLeaf Reader',
+      avatarPath: (avatar != null && avatar.isNotEmpty) ? avatar : null,
+    );
+  }
+
+  Future<void> saveProfile({
+    required String username,
+    String? avatarPath,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_usernameKey, username.trim());
+    if (avatarPath == null || avatarPath.isEmpty) {
+      await prefs.remove(_avatarKey);
+    } else {
+      await prefs.setString(_avatarKey, avatarPath);
+    }
   }
 
   Future<({int page, double scrollProgress, double zoom})?> loadProgress(

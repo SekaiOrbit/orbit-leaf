@@ -31,6 +31,8 @@ class AppController extends ChangeNotifier {
   List<FileRow> _recentFiles = const [];
   List<OutlineEntry> _activeOutline = const [];
   final Map<int, UniversalDocument> _universalDocs = {};
+  String _username = 'OrbitLeaf Reader';
+  String? _avatarPath;
 
   EngineBridge get bridge => _bridge;
   UniversalDocument? get activeUniversal =>
@@ -48,10 +50,44 @@ class AppController extends ChangeNotifier {
   String? get statusMessage => _statusMessage;
   List<FileRow> get recentFiles => _recentFiles;
   List<OutlineEntry> get activeOutline => _activeOutline;
+  String get username => _username;
+  String? get avatarPath => _avatarPath;
 
   Future<void> _init() async {
     _themeChoice = await _store.loadTheme();
     _recentFiles = await _store.loadRecentFiles();
+    final profile = await _store.loadProfile();
+    _username = profile.username;
+    _avatarPath = profile.avatarPath;
+    notifyListeners();
+  }
+
+  void setUsername(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed == _username) return;
+    _username = trimmed;
+    unawaited(_store.saveProfile(username: _username, avatarPath: _avatarPath));
+    notifyListeners();
+  }
+
+  Future<void> pickAvatar() async {
+    try {
+      final result = await FilePicker.platform.pickFiles(type: FileType.image);
+      final path = result?.files.single.path;
+      if (path == null || path.isEmpty) return;
+      _avatarPath = path;
+      await _store.saveProfile(username: _username, avatarPath: _avatarPath);
+      notifyListeners();
+    } catch (e) {
+      _statusMessage = e.toString();
+      notifyListeners();
+    }
+  }
+
+  void clearAvatar() {
+    if (_avatarPath == null) return;
+    _avatarPath = null;
+    unawaited(_store.saveProfile(username: _username, avatarPath: null));
     notifyListeners();
   }
 
