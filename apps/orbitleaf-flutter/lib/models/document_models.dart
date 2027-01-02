@@ -329,6 +329,17 @@ class FileRow {
   final bool starred;
   final DocumentFormat format;
   final double progress;
+
+  Map<String, dynamic> toJson() => {
+        'key': key,
+        'name': name,
+        'location': location,
+        'dateMillis': dateMillis,
+        'sizeBytes': sizeBytes,
+        'starred': starred,
+        'format': format.name,
+        'progress': progress,
+      };
 }
 
 /// An open document tab with its reading progress.
